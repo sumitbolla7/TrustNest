@@ -7,7 +7,7 @@ import GoogleProvider from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
 
 const enabled = Boolean(process.env.MONGODB_URI && process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_URL);
-const google = enabled && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
+const google = enabled && process.env.TRUSTNEST_ACADEMIC_DEMO !== 'true' && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
 export const authOptions = {
   pages: { signIn: '/account' },
   session: { strategy: 'jwt', maxAge: 60 * 60 * 24 },

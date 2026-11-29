@@ -6,7 +6,7 @@ const port = process.env.TRUSTNEST_SMOKE_PORT ?? '3187';
 const url = `http://127.0.0.1:${port}`;
 const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port], {
   stdio: 'inherit',
-  env: { ...process.env, MONGODB_URI: '', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', NEXTAUTH_SECRET: '', NEXTAUTH_URL: url },
+  env: { ...process.env, MONGODB_URI: '', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', NEXTAUTH_SECRET: '', NEXTAUTH_URL: url, TRUSTNEST_ACADEMIC_DEMO: 'true' },
 });
 try {
   let response;
@@ -63,6 +63,16 @@ try {
   assert.match(sitemap, /<loc>[^<]+\/properties<\/loc>/);
   assert.doesNotMatch(sitemap, /\/dashboard|\/account/);
   assert.equal((await fetch(url + '/account')).headers.get('x-robots-tag'), 'noindex, nofollow');
+  const register = await fetch(url + '/account?mode=register');
+  assert.match(await register.text(), /Public registration is closed/);
+  for (const role of ['tenant', 'landlord']) {
+    const response = await fetch(url + '/api/account', {
+      method: 'POST',
+      headers: { origin: url, 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'register', role }),
+    });
+    assert.equal(response.status, 403);
+  }
   console.log('TN-08 provider-free HTTP and search indexing smoke checks passed');
 } finally {
   child.kill();

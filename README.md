@@ -188,6 +188,12 @@ The provider-free catalogue uses the fictional fixture in memory. To load the sa
 
 ## Temporary hosting
 
+### Production deployment status
+
+**Prepared locally. Hosted validation and public release approval are pending.** The target is a Vercel Hobby deployment with Atlas Free and Cloudinary Free. No production URL has been assigned. The academic deployment setting closes self-registration and Google sign-in. The maintainer can provision fictional tenant, landlord and administrator accounts separately. Core role workflows were exercised with loopback MongoDB. Managed photo persistence, HTTPS cookies and real account email still require hosted validation.
+
+See [Phase 8](docs/PHASE-8.md), the [deployment guide](docs/DEPLOYMENT.md), the [production checklist](docs/PRODUCTION-CHECKLIST.md), and the [production security gate](docs/security/production-validation.md). Review the latest [GitHub Actions runs](https://github.com/sumitbolla7/TrustNest/actions) before promoting a deployment.
+
 See the [Vercel and Atlas deployment guide](docs/DEPLOYMENT.md) and [protected preview notes](docs/hosting.md) for account linking, runtime configuration, the deployment diagram, verification and rollback. No preview URL has been issued. Automatic Git deployments are disabled.
 
 ## Using the application

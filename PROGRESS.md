@@ -53,3 +53,9 @@
 
 - Added 80 directly sourced licensed WebPs, an in-app attribution page and 45 fictional Irish listings. The dedicated loopback seed added 15 records, then matched 45 on repeat. All photo decodes and local HTTP checks passed.
 - Verified SEC-01 through SEC-05 locally. Implemented action-specific request allowlists and byte limits, and verified role, session, upload-validation, audit and database behaviour on synthetic data. Hosted provider checks remain pending.
+## Phase 8 production preparation
+
+- National College of Ireland academic notice and privacy terms added. Hosted demo mode rejects public tenant and landlord registration and disables Google OAuth. Missing account email is labelled in the interface.
+- Node.js 24 installation, lint, 20 unit tests, optimized build, academic-mode HTTP smoke checks and two connected loopback suites passed. Repeat seeding matched all 45 fictional properties without adding duplicates. Targeted history and production dependency checks passed. Three moderate development-tool advisories remain.
+- Edge browser checks passed at six viewport widths and exercised the three role workflows.
+- No cloud resources were provisioned. Hosted cookies, Atlas connectivity, provider-backed uploads, live email, hosted performance and production smoke tests remain open. The public gate requires explicit maintainer approval. See [Phase 8](docs/PHASE-8.md) and the [production checklist](docs/PRODUCTION-CHECKLIST.md).

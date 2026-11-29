@@ -15,11 +15,12 @@ const emailResponse = 'If the account is eligible, an email will be sent.';
 
 export async function POST(request) {
   if (!sameOrigin(request, process.env.NEXTAUTH_URL)) return failure('Forbidden origin', 403);
-  if (!process.env.MONGODB_URI || !process.env.NEXTAUTH_SECRET) return failure('Account services are unavailable', 503);
   const input = await readJsonObject(request, 8192, accountFields);
   if (input.status) return failure('Invalid request body.', input.status);
   const body = input.data;
   const action = body?.action;
+  if (action === 'register' && process.env.TRUSTNEST_ACADEMIC_DEMO === 'true') return failure('Public registration is closed for the academic demonstration.', 403);
+  if (!process.env.MONGODB_URI || !process.env.NEXTAUTH_SECRET) return failure('Account services are unavailable', 503);
   try {
     await connectDB();
     if (['register', 'forgot', 'resend'].includes(action)) {
