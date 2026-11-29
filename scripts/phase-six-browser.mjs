@@ -1,7 +1,8 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const require = createRequire(import.meta.url);
@@ -23,6 +24,12 @@ execFileSync(process.execPath, ['scripts/bootstrap-account.mjs', 'admin', '--con
 });
 const browser = await chromium.launch({ executablePath: process.env.TRUSTNEST_BROWSER_EXECUTABLE, headless: true });
 const errors = [];
+const evidence = process.argv.includes('--capture-evidence') ? 'docs/academic/evidence/website' : null;
+if (evidence) await mkdir(evidence, { recursive: true });
+async function capture(page, name) {
+  if (!evidence) return;
+  await page.screenshot({ path: evidence + '/' + name + '.png', animations: 'disabled', mask: [page.locator('input[type=email], input[type=password]')] });
+}
 async function browserPage(width, context) {
   const page = context ? await context.newPage() : await browser.newPage();
   await page.setViewportSize({ width, height: 900 });
@@ -37,6 +44,8 @@ async function account(role, width) {
   const page = await browserPage(width);
   if (role !== 'admin') {
     await page.goto(base + '/account?mode=register&role=' + role);
+    await page.getByRole('heading', { name: 'Create your account' }).waitFor();
+    if (role === 'landlord') await capture(page, 'registration');
     await page.getByLabel('Name', { exact: true }).fill('Fictional ' + role);
     await page.getByLabel('Email', { exact: true }).fill(email(role));
     await page.getByLabel('Password', { exact: true }).fill(password);
@@ -47,11 +56,14 @@ async function account(role, width) {
     await page.getByText(/Registration submitted/).waitFor();
   }
   await page.goto(base + '/account');
+  await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+  if (role === 'admin') await capture(page, 'login');
   await page.getByLabel('Email', { exact: true }).fill(email(role));
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByRole('heading', { name: (role === 'admin' ? 'Administrator' : role === 'tenant' ? 'Tenant' : 'Landlord') + ' dashboard', exact: true }).waitFor();
   assert.ok(await noOverflow(page));
+  await capture(page, role + '-dashboard');
   return page;
 }
 
@@ -60,6 +72,8 @@ try {
     const page = await browserPage(width);
     assert.equal((await page.goto(base)).status(), 200);
     await page.getByRole('heading', { name: 'Find your next home in Ireland' }).waitFor();
+    if (width === 1440) await capture(page, 'homepage');
+    if (width === 390) await capture(page, 'mobile');
     assert.ok(await noOverflow(page), 'home overflow at ' + width);
     if (width < 1024) {
       await page.locator('summary[aria-label="Open main menu"]').click();
@@ -68,6 +82,7 @@ try {
       await page.getByRole('navigation', { name: 'Rental navigation' }).getByRole('link', { name: 'Rent a Home' }).click();
     }
     await page.getByRole('heading', { name: 'Find a home', exact: true }).waitFor();
+    if (width === 1440) await capture(page, 'marketplace');
     if (width < 1024) await page.getByRole('button', { name: 'Filters', exact: true }).click();
     const filters = width < 1024 ? page.getByRole('dialog') : page.getByRole('complementary');
     await filters.getByRole('combobox', { name: 'County', exact: true }).selectOption('Dublin');
@@ -76,10 +91,14 @@ try {
     await page.getByRole('heading', { name: /rentals? found/ }).waitFor();
     assert.ok(await noOverflow(page), 'catalogue overflow at ' + width);
     const url = page.url();
+    if (width === 1440) await capture(page, 'filters');
     await page.getByRole('link', { name: 'View details' }).first().click();
+    await page.getByRole('button', { name: 'Open rental image 1' }).waitFor();
+    if (width === 1440) await capture(page, 'property-details');
     await page.getByRole('button', { name: 'Open rental image 1' }).click();
     const gallery = page.getByRole('dialog', { name: 'Rental photo gallery' });
     await gallery.waitFor();
+    if (width === 1440) await capture(page, 'gallery');
     if (width === 360) {
       await gallery.getByText('Photo 1 of 3').waitFor();
       const bounds = await gallery.locator('.touch-pan-y').boundingBox();
@@ -106,6 +125,7 @@ try {
   const landlord = await account('landlord', 768);
   await landlord.getByRole('link', { name: 'Create a listing' }).click();
   await landlord.getByRole('heading', { name: 'Create a rental listing' }).waitFor();
+  await capture(landlord, 'create-listing');
   await landlord.locator('input[name=name]').fill(title);
   await landlord.locator('select[name=type]').selectOption('Apartment');
   await landlord.locator('select[name="location.county"]').selectOption('Galway');
@@ -145,6 +165,7 @@ try {
   await landlord.goto(base + notice.href);
   await landlord.getByRole('navigation', { name: 'Conversations' }).waitFor();
   await landlord.getByText('Is a viewing available?').waitFor();
+  await capture(landlord, 'messaging');
   await landlord.getByLabel('Message', { exact: true }).fill('Please request a time.');
   await landlord.getByRole('button', { name: 'Send message', exact: true }).click();
   await landlord.getByText('Please request a time.', { exact: true }).waitFor();

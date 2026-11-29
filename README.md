@@ -23,8 +23,11 @@ TrustNest is a community platform in development for people in Ireland. The curr
 - [Contributions and references](#contributions-and-references)
 - [Licence and attribution](#licence-and-attribution)
 - [Demonstration](#demonstration)
+- [Academic submission and evidence](#academic-submission-and-evidence)
 
 ## Development progress
+
+TrustNest addresses the difficulty of comparing Irish rentals while keeping contact details and private coordination out of public listings. The academic objectives are to demonstrate searchable fictional rentals, database-backed role workflows and reproducible evidence of secure development.
 
 | Phase | Recorded status |
 | --- | --- |
@@ -279,4 +282,14 @@ TrustNest builds on **Property Pulse** by **Brad Traversy / Traversy Media**. Th
 
 ## Demonstration
 
-A TrustNest demonstration video will be linked here after the local workflows have been validated.
+A TrustNest demonstration video will be linked here after recording and approval.
+
+## Academic submission and evidence
+
+The [academic report draft](docs/academic/final-report.md) documents the stack rationale, database design and implementation. The [architecture diagrams](docs/academic/architecture.md) show trust boundaries, data flows and document relationships. The [assessment checklist](docs/academic/assessment-checklist.md) uses the provisional marking criteria supplied by the maintainer.
+
+The [requirements matrix](docs/academic/requirements-traceability.md) connects each threat to its implementation, test and result. See the [STRIDE threat model](docs/academic/threat-model.md), [functional results](docs/academic/functional-testing.md), [vulnerability register](docs/academic/vulnerability-register.md) and [scanner evidence](docs/academic/evidence/sast/results.md) for the observed results and open risks.
+
+![TrustNest homepage running locally with an academic demonstration notice](docs/academic/evidence/website/homepage.png)
+
+See the [website captures](docs/academic/evidence/website/), [IEEE references](docs/academic/references.md) and [seven-minute walkthrough](docs/academic/video-script.md). The hosted URL and video link remain pending.

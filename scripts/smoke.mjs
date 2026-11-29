@@ -19,7 +19,10 @@ try {
   assert.equal(response?.status, 200);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
-  assert.match(await response.text(), /Find your next home in Ireland/);
+  const home = await response.text();
+  assert.match(home, /Find your next home in Ireland/);
+  assert.match(home, /Sign in with a demo account/);
+  assert.doesNotMatch(home, /Register as a tenant|Register as a landlord/);
   const demo = await fetch(url + '/properties/demo');
   assert.equal(demo.status, 200);
   assert.match(await demo.text(), /Waterford/);

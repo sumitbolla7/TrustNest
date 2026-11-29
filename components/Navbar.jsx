@@ -23,9 +23,10 @@ function RentalLinks({ pathname }) {
     className='rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-brand-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-brand-700'>{label}</Link>);
 }
 
-export default function Navbar() {
+export default function Navbar({ registrationOpen }) {
   const { data: session } = useSession();
   const user = session?.user;
+  const listingHref = user?.role === 'landlord' ? '/properties/add' : user ? null : registrationOpen ? '/account?mode=register&role=landlord' : '/account';
   const pathname = usePathname();
   return (
     <header className='relative z-30 border-b border-slate-200 bg-white'>
@@ -48,15 +49,15 @@ export default function Navbar() {
             </details>
           </> : <>
             <Link href='/account' className='tn-button hidden sm:inline-flex'>Sign in</Link>
-            <Link href='/account?mode=register' className='tn-button tn-secondary hidden sm:inline-flex'>Register</Link>
+            {registrationOpen && <Link href='/account?mode=register' className='tn-button tn-secondary hidden sm:inline-flex'>Register</Link>}
           </>}
-          <Link href={user ? '/properties/add' : '/account?mode=register&role=landlord'} className='tn-button tn-primary hidden lg:inline-flex'><Plus size={16} /> List a property</Link>
+          {listingHref && <Link href={listingHref} className='tn-button tn-primary hidden lg:inline-flex'><Plus size={16} /> List a property</Link>}
           <details className='relative lg:hidden'>
             <summary aria-label='Open main menu' className='tn-icon cursor-pointer list-none'><Menu size={21} /></summary>
             <nav aria-label='Mobile navigation' className='tn-panel absolute right-0 z-40 mt-2 grid w-56 gap-1 p-2'>
               <RentalLinks pathname={pathname} />
-              {!user && <><Link href='/account' onClick={closeMenu} className='px-3 py-2 text-sm font-semibold'>Sign in</Link><Link href='/account?mode=register' onClick={closeMenu} className='px-3 py-2 text-sm font-semibold'>Register</Link></>}
-              <Link href={user ? '/properties/add' : '/account?mode=register&role=landlord'} className='tn-button tn-primary'><Plus size={16} /> List a property</Link>
+              {!user && <><Link href='/account' onClick={closeMenu} className='px-3 py-2 text-sm font-semibold'>Sign in</Link>{registrationOpen && <Link href='/account?mode=register' onClick={closeMenu} className='px-3 py-2 text-sm font-semibold'>Register</Link>}</>}
+              {listingHref && <Link href={listingHref} onClick={closeMenu} className='tn-button tn-primary'><Plus size={16} /> List a property</Link>}
             </nav>
           </details>
         </div>

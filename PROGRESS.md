@@ -59,3 +59,10 @@
 - Node.js 24 installation, lint, 20 unit tests, optimized build, academic-mode HTTP smoke checks and two connected loopback suites passed. Repeat seeding matched all 45 fictional properties without adding duplicates. Targeted history and production dependency checks passed. Three moderate development-tool advisories remain.
 - Edge browser checks passed at six viewport widths and exercised the three role workflows.
 - No cloud resources were provisioned. Hosted cookies, Atlas connectivity, provider-backed uploads, live email, hosted performance and production smoke tests remain open. The public gate requires explicit maintainer approval. See [Phase 8](docs/PHASE-8.md) and the [production checklist](docs/PRODUCTION-CHECKLIST.md).
+
+## Phase 9 verification and academic handover
+
+- Aligned homepage and navigation with closed signup and hid the landlord action from other signed-in roles. Added a regression assertion for the academic homepage.
+- Lint, 20 unit tests, production build, HTTP smoke, both loopback MongoDB suites and six responsive browser widths passed. Verified 80 local WebP responses and captured 13 synthetic website screenshots.
+- Production dependency audit passed. The full audit still reports three moderate development-tool advisories. The [academic evidence index](docs/academic/evidence/README.md) records test scope, screenshots and scanner links.
+- The official assignment brief, protected preview and public release are pending. The editable [report draft](docs/academic/final-report.md) includes export instructions, and the video remains to be recorded.
