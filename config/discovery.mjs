@@ -12,13 +12,16 @@ export const rentalSafetySources = [
   ['Threshold housing advice', 'https://threshold.ie/'],
 ];
 
-const trades = [
+export const trades = [
   ['Safe Electric', 'https://safeelectric.ie/find-an-electrician/', 'Electrical register', 'Find a registered electrical contractor.'],
   ['Registered Gas Installers', 'https://rgi.ie/', 'Gas installer register', 'Use the installer search to check registration.'],
   ['Onlinetradesmen', 'https://onlinetradesmen.ie/', 'Commercial marketplace', 'Find tradespeople and request quotes directly.'],
   ['Tradesmen.ie', 'https://www.tradesmen.ie/customer_FAQs', 'Commercial marketplace', 'Learn how to post a job and request quotes.', false],
   ['TradesIreland', 'https://tradesireland.ie/find-a-tradesperson', 'Commercial directory', 'Search by trade, town or county.'],
   ['Your Council', 'https://www.gov.ie/en/department-of-housing-local-government-and-heritage/publications/your-council/', 'Government', 'Find local authority services.'],
+  ['SEAI registered One Stop Shops', 'https://www.seai.ie/find-grants-and-contractors/find-contractors/registered-one-stop-shops', 'Energy upgrades', 'Search registered retrofit services by county.'],
+  ['ComReg broadband guidance', 'https://www.comreg.ie/?p=138641', 'Broadband regulator', 'Find the broadband coverage checker and comparison tools.'],
+  ['CRU licensed energy suppliers', 'https://www.cru.ie/en-ie/consumer-information/switch-supplier/energy-suppliers-in-ireland/', 'Energy regulator', 'Check the original list of licensed energy suppliers.'],
 ];
 
 export const rentIndex = {

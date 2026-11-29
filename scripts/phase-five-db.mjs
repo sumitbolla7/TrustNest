@@ -215,6 +215,11 @@ try {
   assert.equal((await moderation('service', serviceId, 'approved', applicant)).status, 403);
   assert.equal((await moderation('service', serviceId, 'approved')).status, 200);
   assert.match(await (await api(directory)).text(), /Fictional Galway Plumbing/);
+  const table = await (await api('/services?q=galway+plumbing&view=table')).text();
+  assert.match(table, /Approved local businesses/);
+  assert.match(table, /Fictional Galway Plumbing/);
+  assert.doesNotMatch(await (await api('/services?q=unmatched-trade')).text(), /Fictional Galway Plumbing/);
+  assert.match(await (await api('/services?county=Cork')).text(), /Nationwide directories and registers/);
   assert.doesNotMatch(await (await api('/services?county=Cork')).text(), /Fictional Galway Plumbing/);
   assert.equal((await moderation('verification', String(ownerRequest._id), 'approved', applicant)).status, 403);
   assert.equal((await submit('/api/admin', { action: 'verification', id: String(ownerRequest._id), status: 'needs-info', note: 'Clarify authority for this fictional application.' }, admin)).status, 200);

@@ -4,6 +4,8 @@ const configured = new Map(Object.values(discovery).flatMap(section => section.e
 for (const [name, url] of rentalSafetySources) configured.set(url, name);
 configured.set(rentIndex.url, 'RTB quarterly report');
 const hosts = new Set(['www.daft.ie', 'www.rent.ie', 'www.myhome.ie', 'rtb.ie', 'www.seai.ie', 'finder.eircode.ie', 'threshold.ie', 'www.citizensinformation.ie', 'www.garda.ie', 'jobsireland.ie', 'www.transportforireland.ie', 'www.hse.ie', 'www.gov.ie', 'www.ncirl.ie', 'housinganywhere.com', 'www.spotahome.com', 'lda.ie', 'safeelectric.ie', 'rgi.ie', 'onlinetradesmen.ie', 'www.tradesmen.ie', 'tradesireland.ie', 'www.irishjobs.ie', 'www.jobs.ie', 'www.ccpc.ie']);
+hosts.add('www.comreg.ie');
+hosts.add('www.cru.ie');
 
 await Promise.all([...configured].map(async ([href, label]) => {
   const url = new URL(href);

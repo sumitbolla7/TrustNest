@@ -1,4 +1,4 @@
-export const serviceCategories = ['Plumbing', 'Electrical', 'Cleaning', 'Handyman', 'Moving', 'Internet', 'Maintenance', 'Gardening', 'Locksmith', 'Appliance repair'];
+export const serviceCategories = ['Plumbing', 'Electrical', 'Cleaning', 'Handyman', 'Moving', 'Internet', 'Maintenance', 'Gardening', 'Locksmith', 'Appliance repair', 'Gas installation', 'Heating', 'Carpentry', 'Painting', 'Pest control', 'Energy', 'Waste collection'];
 
 export function businessWebsite(value) {
   if (typeof value !== 'string' || value.length > 300) return null;

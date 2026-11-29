@@ -80,3 +80,7 @@
 - Added explicit public inventory approval and fixture exclusion, official Irish discovery links, a source-dated RTB snapshot, private rental applications and a browser-only scam checker.
 - Production-shaped smoke checks passed with and without isolated MongoDB. The connected suites passed, four generated local accounts signed in, and responsive browser checks passed at six widths.
 - No provider credentials were copied or changed. Live sign-in still needs the dedicated database and NextAuth environment configuration. [Authentication handover](docs/AUTHENTICATION.md) and [market research](docs/MARKET-RESEARCH.md) record the setup and source limitations.
+
+## Phase 12
+
+- Diagnosed the empty services directory as zero local service records and missing hosted database configuration. Added nationwide source cards, clear unfiltered defaults, keyword search and table view.
