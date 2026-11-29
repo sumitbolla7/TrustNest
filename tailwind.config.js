@@ -8,7 +8,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: { sans: ['Inter Variable', 'system-ui', 'sans-serif'] },
-      colors: { brand: { 50: '#F8FAFC', 100: '#D1FAE5', 400: '#34D399', 450: '#059669', 500: '#047857', 600: '#065F46', 700: '#064E3B', 800: '#0F172A' } },
+      colors: { gold: '#D9B778', brand: { 50: '#F5F7FC', 100: '#E2E8F0', 200: '#D7E0FF', 400: '#6684EE', 450: '#3157D5', 500: '#3157D5', 600: '#2949B2', 700: '#203D9D', 800: '#101B35' } },
       gridTemplateColumns: {
         '70/30': '70% 28%',
       },

@@ -24,15 +24,22 @@ export default function PropertyImages({ images, credits = [], illustrative = fa
     if (images.length > 1 && Math.abs(offset) >= 48) move(offset > 0 ? -1 : 1);
   }
 
+  if (!images.length) return <figure>
+    <div className='relative aspect-[5/3] overflow-hidden rounded-xl bg-brand-50'>
+      <PropertyImage alt='Rental illustration' fill sizes='(min-width: 1024px) 62vw, 100vw' className='object-cover' />
+    </div>
+    <figcaption className='mt-2 text-sm text-slate-600'>No owner photo supplied.</figcaption>
+  </figure>;
+
   return <>
     <div>
-      <button type='button' onClick={() => show(0)} aria-label='Open rental image 1' className='relative block aspect-[5/3] w-full overflow-hidden rounded-xl bg-emerald-50'>
+      <button type='button' onClick={() => show(0)} aria-label='Open rental image 1' className='relative block aspect-[5/3] w-full overflow-hidden rounded-xl bg-brand-50'>
         <PropertyImage src={images[0]} alt={credits[0]?.alt ?? ''} fill sizes='(min-width: 1024px) 62vw, 100vw' className='object-cover' />
         <span className='absolute bottom-3 right-3 rounded-full bg-slate-950/85 px-3 py-1.5 text-sm font-semibold text-white'>{images.length} {images.length === 1 ? 'photo' : 'photos'}</span>
       </button>
       {images.length > 1 && <ul aria-label='Rental photo thumbnails' className='mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4'>
         {images.slice(1).map((image, index) => <li key={image + index}>
-          <button type='button' onClick={() => show(index + 1)} aria-label={'Open rental image ' + (index + 2)} className='relative block aspect-video w-full overflow-hidden rounded-lg border border-slate-200 bg-emerald-50'>
+          <button type='button' onClick={() => show(index + 1)} aria-label={'Open rental image ' + (index + 2)} className='relative block aspect-video w-full overflow-hidden rounded-lg border border-slate-200 bg-brand-50'>
             <PropertyImage src={image} alt={credits[index + 1]?.alt ?? ''} fill sizes='(min-width: 1024px) 16vw, 30vw' className='object-cover' />
           </button>
         </li>)}

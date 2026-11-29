@@ -27,14 +27,14 @@ export default async function Dashboard() {
   const id = session.userId;
   const role = session.user.role;
   const landlord = role === 'landlord';
-  const scope = { [landlord ? 'landlord' : 'tenant']: id };
+  const scope = landlord ? { $or: [{ landlord: id }, { tenant: id }] } : { tenant: id };
   const [account, listings, totals, conversations, viewings, verification, reports, notices, unread, unreadMessages, savedCount] = await Promise.all([
     User.findById(id).select('username notificationsEnabled').lean(),
     landlord ? Property.find({ owner: id }).select('name status updatedAt').sort({ updatedAt: -1 }).limit(50).lean() : [],
     landlord ? Property.aggregate([{ $match: { owner: new mongoose.Types.ObjectId(id) } }, { $group: { _id: { $ifNull: ['$status', 'active'] }, total: { $sum: 1 } } }]) : [],
     Conversation.find(scope).sort({ updatedAt: -1 }).limit(50).lean(),
     Viewing.find(scope).sort({ createdAt: -1 }).limit(50).lean(),
-    landlord ? Verification.findOne({ landlord: id }).select('status').lean() : null,
+    landlord ? Verification.findOne({ landlord: id }).select('status reviewNote').lean() : null,
     ScamReport.find({ reporter: id }).select('reason status').sort({ createdAt: -1 }).limit(50).lean(),
     Notification.find({ user: id }).sort({ createdAt: -1 }).limit(40).lean(),
     Notification.countDocuments({ user: id, readAt: null }),
@@ -54,6 +54,7 @@ export default async function Dashboard() {
         <Link className={link} href='/properties/saved'>Saved rentals ({savedCount})</Link>
         <Link className={link} href='/messages'>Previous messages</Link>
         {landlord && <Link className={link} href='/properties/add'>Create a listing</Link>}
+        {!landlord && <Link className={link} href='/owner'>Become a property owner</Link>}
       </div>
       <div className='grid gap-5 lg:grid-cols-2'>
         {landlord && <>
@@ -75,9 +76,11 @@ export default async function Dashboard() {
           </Panel>
           <Panel id='landlord-verification' title='Landlord verification'>
             <p><StatusBadge status={verification?.status ?? 'Not submitted'} /></p>
+            {verification?.reviewNote && <p className='my-2 break-words text-sm'>Reviewer feedback: {verification.reviewNote}</p>}
             <p className='mt-2 text-sm'>TrustNest review is a platform check. Government certification is outside its scope.</p>
-            {(!verification || verification.status === 'rejected') && <WorkspaceForm action='verification' label='Submit for review'>
+            {(!verification || ['rejected', 'needs-info'].includes(verification.status)) && <WorkspaceForm action='verification' label='Submit for review'>
               <label>Public letting name<input name='name' required maxLength={100} className={field} /></label>
+              <label>Capacity<select name='capacity' required className={field}><option value='owner'>Owner</option><option value='authorized-agent'>Authorised agent</option></select></label>
               <label>Explain your authority to let the property<textarea name='statement' required maxLength={600} className={field} /></label>
               <p className='text-sm'>Leave out passports, bank details and other identity documents.</p>
             </WorkspaceForm>}
@@ -92,7 +95,7 @@ export default async function Dashboard() {
           <ul className='divide-y'>{viewings.map(item => <li key={String(item._id)} className='py-3'>
             <p>{rentalNames[String(item.property)] ?? 'Unavailable rental'} · {item.date} at {item.time} <StatusBadge status={item.status} /></p>
             {item.message && <p className='break-words text-sm'>{item.message}</p>}
-            <div className='flex flex-wrap gap-2'>{(landlord ? item.status === 'pending' ? ['accepted', 'declined'] : item.status === 'accepted' ? ['completed'] : [] : ['pending', 'accepted'].includes(item.status) ? ['cancelled'] : []).map(status => <WorkspaceForm key={status} action='viewing-update' data={{ id: String(item._id), status }} label={{accepted:'Accept',declined:'Decline',completed:'Mark complete',cancelled:'Cancel request'}[status]} />)}</div>
+            <div className='flex flex-wrap gap-2'>{(String(item.landlord) === id ? item.status === 'pending' ? ['accepted', 'declined'] : item.status === 'accepted' ? ['completed'] : [] : ['pending', 'accepted'].includes(item.status) ? ['cancelled'] : []).map(status => <WorkspaceForm key={status} action='viewing-update' data={{ id: String(item._id), status }} label={{accepted:'Accept',declined:'Decline',completed:'Mark complete',cancelled:'Cancel request'}[status]} />)}</div>
           </li>)}</ul>
         </Panel>
         <Panel id='reports' title='Submitted reports'>

@@ -11,5 +11,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/properties/add', '/properties/:id/edit', '/profile', '/properties/saved', '/messages', '/dashboard/:path*'],
+  matcher: ['/properties/add', '/properties/:id/edit', '/profile', '/properties/saved', '/messages', '/owner', '/dashboard/:path*'],
 };

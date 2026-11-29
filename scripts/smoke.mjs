@@ -23,6 +23,12 @@ try {
   assert.match(home, /Find your next home in Ireland/);
   assert.match(home, /Sign in with a demo account/);
   assert.doesNotMatch(home, /Register as a tenant|Register as a landlord/);
+  assert.match(home, /Explore external listings/);
+  const external = await fetch(url + '/discover/external');
+  assert.equal(external.status, 200);
+  assert.match(await external.text(), /https:\/\/www\.daft\.ie\/homes-to-rent/);
+  assert.equal((await fetch(url + '/discover/resources')).status, 200);
+  assert.equal((await fetch(url + '/budget')).status, 200);
   const demo = await fetch(url + '/properties/demo');
   assert.equal(demo.status, 200);
   assert.match(await demo.text(), /Waterford/);
@@ -40,6 +46,7 @@ try {
   const second = await (await fetch(url + '/api/properties?page=2')).json();
   assert.ok(second.properties.every(item => !first.properties.find(other => other._id === item._id)));
   const id = first.properties[0]._id;
+  assert.match(await (await fetch(url + '/compare?property=' + id)).text(), /TrustNest fictional demo/);
   const details = await fetch(url + '/properties/' + id);
   assert.equal(details.status, 200);
   assert.match(await details.text(), /Fictional sample listing/);

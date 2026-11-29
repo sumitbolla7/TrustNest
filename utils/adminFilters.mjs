@@ -1,8 +1,9 @@
 export const adminSections = {
   users: { label: 'Users', states: ['active', 'suspended', 'deleted'] },
   properties: { label: 'Listings', states: ['draft', 'pending', 'active', 'rejected', 'rented', 'removed'] },
-  verifications: { label: 'Verification', states: ['pending', 'approved', 'rejected', 'suspended'] },
+  verifications: { label: 'Verification', states: ['pending', 'needs-info', 'approved', 'rejected', 'suspended'] },
   reports: { label: 'Scam reports', states: ['open', 'in-review', 'resolved', 'dismissed'] },
+  services: { label: 'Services', states: ['pending', 'approved', 'rejected'] },
   audit: { label: 'Audit log', states: ['applied', 'attempted', 'unavailable'] },
 };
 

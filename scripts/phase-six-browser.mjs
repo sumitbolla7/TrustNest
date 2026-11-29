@@ -72,6 +72,7 @@ try {
     const page = await browserPage(width);
     assert.equal((await page.goto(base)).status(), 200);
     await page.getByRole('heading', { name: 'Find your next home in Ireland' }).waitFor();
+    await page.locator('main figure img').first().evaluate(image => image.decode());
     if (width === 1440) await capture(page, 'homepage');
     if (width === 390) await capture(page, 'mobile');
     assert.ok(await noOverflow(page), 'home overflow at ' + width);
@@ -94,6 +95,7 @@ try {
     if (width === 1440) await capture(page, 'filters');
     await page.getByRole('link', { name: 'View details' }).first().click();
     await page.getByRole('button', { name: 'Open rental image 1' }).waitFor();
+    await page.getByRole('button', { name: 'Open rental image 1' }).locator('img').evaluate(image => image.decode());
     if (width === 1440) await capture(page, 'property-details');
     await page.getByRole('button', { name: 'Open rental image 1' }).click();
     const gallery = page.getByRole('dialog', { name: 'Rental photo gallery' });
@@ -177,6 +179,13 @@ try {
   await notificationButton.getByText(/^[0-9]+$/).waitFor({ state: 'hidden' });
   assert.ok(await noOverflow(tenant));
   assert.equal((await post(tenant, '/api/workspace', { action: 'report', property, reason: 'Other suspicious activity', description: 'Synthetic report' })).status(), 201);
+  await tenant.goto(base + '/budget');
+  await tenant.getByLabel('Monthly income').fill('2500');
+  await tenant.getByLabel('Monthly rent').fill('1000');
+  await tenant.getByLabel('Deposit').fill('1000');
+  await tenant.getByRole('button', { name: 'Calculate costs' }).click();
+  await tenant.getByText('40.0%', { exact: true }).waitFor();
+  assert.ok(await noOverflow(tenant));
   assert.deepEqual(errors, []);
   console.log('Browser role workflows passed: password visibility, registration, listing approval, saved rental, conversation, notification and report.');
 } finally {

@@ -19,7 +19,7 @@ export const publicListingFields = 'name type description location.city location
 export function publicListing(listing) {
   const { _id, name, type, description, location, beds, baths, square_metres, square_feet, amenities, rates, images, furnishing, availability, shared, student, is_demo, is_featured, createdAt, deposit, ber, conditions } = listing;
   return { _id: String(_id), name, type, description, location: { city: location?.city, county: location?.county ?? location?.state },
-    beds, baths, square_metres, square_feet, amenities, rates, images: (images ?? []).filter(safeImage), imageAlt: photoByPath.get(images?.[0])?.alt, furnishing, availability, shared, student, is_demo, is_featured, createdAt, deposit, ber, conditions, landlord: listing.landlord };
+    beds, baths, square_metres, square_feet, amenities, rates, images: Array.isArray(images) ? images.filter(safeImage) : [], imageAlt: photoByPath.get(images?.[0])?.alt, furnishing, availability, shared, student, is_demo, is_featured, createdAt, deposit, ber, conditions, landlord: listing.landlord };
 }
 
 function safeImage(image) {

@@ -10,10 +10,11 @@ import 'react-toastify/dist/ReactToastify.css';
 
 export const metadata = {
   metadataBase: new URL(siteOrigin()),
-  title: 'TrustNest | Everything local. Built on trust.',
+  title: 'TrustNest | Find home. Find trust.',
   description: 'Find rental listings and connect with local listing owners.',
-  openGraph: { title: 'TrustNest — Irish rentals', description: 'Find your next home in Ireland.', siteName: 'TrustNest', locale: 'en_IE', type: 'website' },
+  openGraph: { title: 'TrustNest — Irish rentals', description: 'Find your next home in Ireland.', siteName: 'TrustNest', locale: 'en_IE', type: 'website', images: ['/brand/social.png'] },
   applicationName: 'TrustNest',
+  twitter: { card: 'summary_large_image', images: ['/brand/social.png'] },
   keywords: ['Irish rentals', 'housing', 'TrustNest'],
 };
 

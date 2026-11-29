@@ -33,7 +33,7 @@ export default async function ConversationPage({ params }) {
   return <section className='mx-auto grid max-w-7xl gap-5 px-4 py-7 sm:px-8 lg:grid-cols-[17rem_minmax(0,1fr)]'>
     <aside className='tn-panel p-4'>
       <h2 className='flex items-center gap-2 font-bold'><MessageCircle size={18} /> Conversations</h2>
-      <nav aria-label='Conversations' className='mt-3 grid max-h-56 gap-1 overflow-y-auto lg:max-h-[65vh]'>{threads.map(item => { const key = String(item._id); return <Link key={key} href={'/dashboard/conversations/' + key} aria-current={key === id ? 'page' : undefined} className='rounded-lg px-3 py-2 text-sm hover:bg-slate-100 aria-[current=page]:bg-emerald-50 aria-[current=page]:font-semibold'><span className='block break-words'>{names.get(String(item.property)) ?? 'Unavailable rental'}</span><span className='text-xs text-slate-600'>{item.status}{unread.has(key) ? ' · Unread' : ''}</span></Link>; })}</nav>
+      <nav aria-label='Conversations' className='mt-3 grid max-h-56 gap-1 overflow-y-auto lg:max-h-[65vh]'>{threads.map(item => { const key = String(item._id); return <Link key={key} href={'/dashboard/conversations/' + key} aria-current={key === id ? 'page' : undefined} className='rounded-lg px-3 py-2 text-sm hover:bg-slate-100 aria-[current=page]:bg-brand-50 aria-[current=page]:font-semibold'><span className='block break-words'>{names.get(String(item.property)) ?? 'Unavailable rental'}</span><span className='text-xs text-slate-600'>{item.status}{unread.has(key) ? ' · Unread' : ''}</span></Link>; })}</nav>
     </aside>
     <div className='tn-panel min-w-0 space-y-5 p-4 sm:p-6'>
     <RefreshConversation />
@@ -41,7 +41,7 @@ export default async function ConversationPage({ params }) {
     <h1 className='text-3xl font-bold'>{names.get(String(thread.property)) ?? 'Rental enquiry'}</h1>
     <p>Enquiry status: {thread.status}</p>
     <WorkspaceForm action='thread-read' data={{ id }} label='Mark messages as read' />
-    <ol className='space-y-3' aria-label='Message history'>{messages.map(item => <li key={String(item._id)} className={'max-w-2xl rounded-2xl border p-4 ' + (String(item.sender) === session.userId ? 'ml-auto border-emerald-200 bg-emerald-50' : 'bg-slate-50')}>
+    <ol className='space-y-3' aria-label='Message history'>{messages.map(item => <li key={String(item._id)} className={'max-w-2xl rounded-2xl border p-4 ' + (String(item.sender) === session.userId ? 'ml-auto border-brand-200 bg-brand-50' : 'bg-slate-50')}>
       <p className='text-sm text-slate-600'>{String(item.sender) === session.userId ? 'You' : 'Other participant'} · {new Date(item.createdAt).toLocaleString('en-IE', { timeZone: 'Europe/Dublin' })}</p>
       <p className='mt-2 whitespace-pre-wrap break-words'>{item.body}</p>
     </li>)}</ol>

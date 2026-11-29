@@ -1,6 +1,6 @@
 # TrustNest
 
-**Everything local. Built on trust.**
+**Find home. Find trust.**
 
 National College of Ireland (NCI) · Secure Web Development
 
@@ -9,6 +9,7 @@ TrustNest is a community platform in development for people in Ireland. The curr
 ## Contents
 
 - [Development progress](#development-progress)
+- [Phase 10 marketplace expansion](#phase-10-marketplace-expansion)
 - [Features](#features)
 - [Phase 5 — Full-stack rental workflows](#phase-5--full-stack-rental-workflows)
 - [Stack and structure](#stack-and-structure)
@@ -41,6 +42,26 @@ TrustNest addresses the difficulty of comparing Irish rentals while keeping cont
 | 7 | Licensed Irish photographs, expanded demo fixtures and local security validation complete. Protected hosting and live providers remain pending. |
 
 See [Phase 6 evidence](docs/PHASE-6.md), [Phase 7 evidence](docs/PHASE-7.md) and the [Vercel and Atlas deployment guide](docs/DEPLOYMENT.md).
+
+## Phase 10 marketplace expansion
+
+TrustNest uses a navy, royal-blue and champagne-gold identity with an original house-and-shield mark. The property catalogue includes clearly labelled fictional rentals and owner-submitted rentals. Missing photos use a labelled illustration. External provider links and official resources live in separate directories.
+
+- [Owner centre](OWNER-GUIDE.md) covers same-account applications, private listing management, moderation status, enquiries and notices. The existing Verification collection records owner declarations and decisions.
+- [Administrator guide](ADMIN-GUIDE.md) covers database-backed listing totals, county distribution, moderation queues, service approval and audit history.
+- [Data sources](DATA-SOURCES.md) documents commercial search links, official Irish sources, RTB reports, student and job guidance, and the provenance of local services.
+- Customer tools include a four-listing comparison and a browser-only affordability estimate. The new LocalService collection powers the moderated directory. The existing workspace and administrator endpoints handle service submissions and decisions.
+
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js]
+  N --> M[(MongoDB)]
+  N --> C[Configured Cloudinary]
+  N --> D[Curated source links]
+  B -->|Opens provider directly| P[Official and commercial sites]
+```
+
+See [Phase 10 scope and validation](docs/PHASE-10.md) for remaining features and deployment limits. [Photo attribution](IMAGE_CREDITS.md) and [upstream attribution](LICENSE.md) remain part of the project.
 
 ## Features
 

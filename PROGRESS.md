@@ -66,3 +66,10 @@
 - Lint, 20 unit tests, production build, HTTP smoke, both loopback MongoDB suites and six responsive browser widths passed. Verified 80 local WebP responses and captured 13 synthetic website screenshots.
 - Production dependency audit passed. The full audit still reports three moderate development-tool advisories. The [academic evidence index](docs/academic/evidence/README.md) records test scope, screenshots and scanner links.
 - The official assignment brief, protected preview and public release are pending. The editable [report draft](docs/academic/final-report.md) includes export instructions, and the video remains to be recorded.
+
+## Phase 10 marketplace expansion
+
+- Replaced the green interface with navy, royal blue and champagne gold. Added original logo variants, favicon and social card. All 80 existing credited WebPs served locally. Seven synthetic owner records had no photos at inspection and use labelled illustrations.
+- Delivered source-backed discovery, owner onboarding with reviewer feedback, a moderated services directory, administrator county counts, rental comparison and affordability calculation.
+- Lint, 20 unit tests, optimized build, HTTP smoke, both isolated MongoDB suites and browser checks at six viewport widths passed. The production dependency audit passed. Three moderate development-tool advisories remain.
+- The [Phase 10 implementation record](docs/PHASE-10.md) lists remaining advanced workflows and provider prerequisites. No deployment or paid infrastructure change occurred.

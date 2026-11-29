@@ -13,7 +13,22 @@ export const Conversation = define('Conversation', { property: id, tenant: id, l
 ]);
 export const ThreadMessage = define('ThreadMessage', { conversation: id, sender: id, recipient: id, body: { type: String, required: true, maxlength: 4000 }, readAt: Date }, [[{ conversation: 1, createdAt: -1 }], [{ recipient: 1, readAt: 1 }]]);
 export const Viewing = define('Viewing', { property: id, tenant: id, landlord: id, date: String, time: String, message: String, status: status(['pending', 'accepted', 'declined', 'cancelled', 'completed'], 'pending') }, [[{ tenant: 1, createdAt: -1 }], [{ landlord: 1, createdAt: -1 }]]);
-export const Verification = define('Verification', { landlord: id, name: String, statement: String, status: status(['pending', 'approved', 'rejected', 'suspended'], 'pending') }, [[{ landlord: 1 }, { unique: true }], [{ status: 1, updatedAt: -1 }]]);
+export const Verification = define('Verification', {
+  landlord: id, name: String, statement: String,
+  capacity: { type: String, enum: ['owner', 'authorized-agent'] },
+  reviewNote: { type: String, maxlength: 400 },
+  reviewedAt: Date,
+  status: status(['pending', 'needs-info', 'approved', 'rejected', 'suspended'], 'pending'),
+}, [[{ landlord: 1 }, { unique: true }], [{ status: 1, updatedAt: -1 }]]);
 export const ScamReport = define('ScamReport', { reporter: id, property: id, reason: String, description: String, status: status(['open', 'in-review', 'resolved', 'dismissed'], 'open') }, [[{ reporter: 1, property: 1 }, { unique: true }], [{ status: 1, updatedAt: -1 }]]);
 export const Notification = define('Notification', { user: id, label: String, href: String, readAt: Date }, [[{ user: 1, readAt: 1, createdAt: -1 }]]);
-export const AdminAudit = define('AdminAudit', { administrator: id, target: id, action: String, status: String, outcome: String }, [[{ createdAt: -1 }]]);
+export const AdminAudit = define('AdminAudit', { administrator: id, target: id, action: String, status: String, outcome: String, note: { type: String, maxlength: 400 } }, [[{ createdAt: -1 }]]);
+export const LocalService = define('LocalService', {
+  owner: id,
+  name: { type: String, required: true, maxlength: 100 },
+  category: { type: String, required: true, maxlength: 40 },
+  county: { type: String, required: true, maxlength: 35 },
+  website: { type: String, required: true, maxlength: 300 },
+  description: { type: String, required: true, maxlength: 600 },
+  status: status(['pending', 'approved', 'rejected'], 'pending'),
+}, [[{ status: 1, county: 1, category: 1 }], [{ owner: 1, website: 1 }, { unique: true }]]);

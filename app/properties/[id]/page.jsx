@@ -52,7 +52,7 @@ export default async function RentalDetailsPage({ params, searchParams }) {
   const { name, location, type, rates, beds, baths, furnishing, availability, amenities, description, is_demo: demo } = rental;
   const related = !preview && location.county ? (await listRentals({ county: location.county, page: 1, pageSize: 4, sort: 'newest' }, { sample, includeTotal: false }).catch(() => ({ properties: [] }))).properties.filter(item => item._id !== id).slice(0, 3) : [];
   const area = floorArea(rental);
-  const images = rental.images.length ? rental.images : ['/rentals/apartment.svg'];
+  const images = rental.images;
   return (
     <section className='mx-auto max-w-6xl px-4 py-8 sm:px-8'>
       <Link href={searchReturn(query.from, sample ? '/properties/demo' : '/properties')} className='inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline'><ArrowLeft size={16} /> Back to rentals</Link>
@@ -77,7 +77,7 @@ export default async function RentalDetailsPage({ params, searchParams }) {
             {rental.conditions && <p className='mt-3 whitespace-pre-line break-words'><strong>Rental conditions</strong><br />{rental.conditions}</p>}
             {amenities?.length > 0 && <>
               <h2 className='mb-3 mt-6 text-xl font-bold'>Amenities</h2>
-              <ul className='flex flex-wrap gap-2'>{amenities.map((name, index) => <li key={index} className='rounded-lg bg-emerald-50 px-3 py-1 text-sm'>{name}</li>)}</ul>
+              <ul className='flex flex-wrap gap-2'>{amenities.map((name, index) => <li key={index} className='rounded-lg bg-brand-50 px-3 py-1 text-sm'>{name}</li>)}</ul>
             </>}
           </section>
           {!demo && <section className='tn-panel p-5'><h2 className='flex items-center gap-2 text-xl font-bold'><MapPin size={20} /> Approximate location</h2><p className='mt-2 text-slate-600'>{[location.city, location.county, 'Ireland'].filter(Boolean).join(', ')}</p>{process.env.NEXT_PUBLIC_MAPBOX_TOKEN && process.env.NEXT_PUBLIC_GOOGLE_GEOCODING_API_KEY && <PropertyMap property={rental} />}</section>}

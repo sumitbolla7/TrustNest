@@ -9,7 +9,7 @@ const override = {
 const Spinner = ({ loading }) => {
   return (
     <ClipLoader
-      color='#064e3b'
+      color='#3157D5'
       loading={loading}
       cssOverride={override}
       size={150}

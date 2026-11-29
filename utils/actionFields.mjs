@@ -7,8 +7,8 @@ export const accountFields = actions({
 });
 
 export const workspaceFields = actions({
-  'notification-read': 'id', 'notifications-read': '',
-  'listing-status': 'id status', verification: 'name statement', 'viewing-update': 'id status',
+  'notification-read': 'id', 'notifications-read': '', 'service-submit': 'name county category website description',
+  'listing-status': 'id status', verification: 'name statement capacity', 'viewing-update': 'id status',
   message: 'id message', 'thread-read': 'id', 'enquiry-status': 'id status',
   enquiry: 'property message', viewing: 'property date time message', report: 'property reason description',
 });

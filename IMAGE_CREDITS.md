@@ -86,3 +86,7 @@ These photographs are illustrative and are not rental advertisements. Exterior a
 | `public/images/properties/terraced/residential-street-dingle-17807.webp` | Residential Street, Dingle - geograph.org.uk - 17807.jpg | Pam Brophy | [Source](https://commons.wikimedia.org/wiki/File:Residential_Street,_Dingle_-_geograph.org.uk_-_17807.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | Auto-orientation, WebP, metadata removal and size reduction where needed. | Credit the creator, link the source and licence, and indicate changes. Preserve share-alike on the WebP derivative. |
 
 Fallback SVGs in `public/rentals/` are original TrustNest illustrations.
+
+## Phase 10 display update
+
+TrustNest continues to use the existing 80 licensed WebP assets listed above. Bundled WebPs load directly and keep their attribution. An illustration is used where an owner has supplied no usable photo. External provider cards use text and link to the original site.

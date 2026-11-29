@@ -1,12 +1,13 @@
 import { siteOrigin } from '@/utils/siteOrigin.mjs';
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
+import { discovery } from '@/config/discovery.mjs';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
   const root = siteOrigin();
-  const pages = ['', '/properties', '/info/about', '/info/guide', '/info/faq', '/info/safety', '/info/contact', '/info/help', '/photo-credits'].map(path => ({ url: root + path }));
+  const pages = ['', '/properties', '/compare', '/budget', '/services', '/info/about', '/info/guide', '/info/faq', '/info/safety', '/info/contact', '/info/help', '/photo-credits', ...Object.keys(discovery).map(section => '/discover/' + section)].map(path => ({ url: root + path }));
   if (!process.env.MONGODB_URI) return pages;
   try {
     await connectDB();

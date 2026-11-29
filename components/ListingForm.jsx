@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import PropertyImage from './PropertyImage';
 import { useRouter } from 'next/navigation';
 import { counties, furnishings, marketplaceAmenities } from '@/utils/marketplace.mjs';
 import { rentalTypes, floorArea } from '@/utils/ireland.mjs';
@@ -94,7 +95,7 @@ export default function ListingForm({ rental = null }) {
           event.target.value = '';
         }} /></label>
         <ul className='mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4'>
-          {photos.map((url, index) => !removed.includes(index) && <li key={url}><Image src={url} alt='Listing photo' width={200} height={120} className='aspect-video w-full rounded object-cover' /><button type='button' className='text-sm underline' onClick={() => setRemoved([...removed,index])}>Remove photo {index + 1}</button></li>)}
+          {photos.map((url, index) => !removed.includes(index) && <li key={index}><PropertyImage src={url} alt='Listing photo' width={200} height={120} className='aspect-video w-full rounded object-cover' /><button type='button' className='text-sm underline' onClick={() => setRemoved([...removed,index])}>Remove photo {index + 1}</button></li>)}
           {previews.map((url, index) => <li key={url}><Image src={url} alt='Selected photo preview' width={200} height={120} unoptimized className='aspect-video w-full rounded object-cover' /><button type='button' className='text-sm underline' onClick={() => setFiles(files.filter((_, i) => i !== index))}>Remove selected photo {index + 1}</button></li>)}
         </ul>
       </fieldset>

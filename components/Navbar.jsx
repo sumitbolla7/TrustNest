@@ -10,9 +10,10 @@ import NotificationMenu from './NotificationMenu';
 const rentals = [
   ['/properties', 'Rent a Home'],
   ['/properties?propertyType=Private+Room', 'Find a Room'],
-  ['/properties?student=1', 'Student Accommodation'],
+  ['/discover/students', 'Student Accommodation'],
+  ['/discover/external', 'External listings'],
 ];
-const future = ['Part-Time Jobs', 'Local Services', 'Useful Contacts'];
+const discovery = [['/discover/jobs', 'Jobs'], ['/services', 'Local services'], ['/discover/resources', 'Irish resources'], ['/discover/insights', 'Rental insights'], ['/compare', 'Compare rentals'], ['/budget', 'Budget calculator']];
 
 function closeMenu(event) {
   event.currentTarget.closest('details')?.removeAttribute('open');
@@ -20,13 +21,13 @@ function closeMenu(event) {
 
 function RentalLinks({ pathname }) {
   return rentals.map(([href, label]) => <Link key={href} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined}
-    className='rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-brand-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-brand-700'>{label}</Link>);
+    className='rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700 aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700'>{label}</Link>);
 }
 
 export default function Navbar({ registrationOpen }) {
   const { data: session } = useSession();
   const user = session?.user;
-  const listingHref = user?.role === 'landlord' ? '/properties/add' : user ? null : registrationOpen ? '/account?mode=register&role=landlord' : '/account';
+  const listingHref = user?.role === 'landlord' ? '/owner' : user ? null : registrationOpen ? '/account?mode=register&role=landlord' : '/account';
   const pathname = usePathname();
   return (
     <header className='relative z-30 border-b border-slate-200 bg-white'>
@@ -42,6 +43,7 @@ export default function Navbar({ registrationOpen }) {
               <summary aria-label='Account menu' className='tn-icon cursor-pointer list-none'><UserRound size={18} /></summary>
               <div className='tn-panel absolute right-0 z-40 mt-2 grid w-44 gap-1 p-2 text-sm'>
                 <Link href='/dashboard' className='rounded px-3 py-2 hover:bg-slate-100'>Dashboard</Link>
+                {user.role !== 'admin' && <Link href='/owner' className='rounded px-3 py-2 hover:bg-slate-100'>Property owner centre</Link>}
                 <Link href='/properties/saved' className='rounded px-3 py-2 hover:bg-slate-100'>Saved rentals</Link>
                 <Link href='/messages' className='rounded px-3 py-2 hover:bg-slate-100'>Previous inbox</Link>
                 <button type='button' onClick={() => signOut({ callbackUrl: '/' })} className='rounded px-3 py-2 text-left hover:bg-slate-100'>Sign out</button>
@@ -62,9 +64,9 @@ export default function Navbar({ registrationOpen }) {
           </details>
         </div>
       </div>
-      <nav aria-label='Future services' className='border-t border-slate-100 bg-slate-50'>
+      <nav aria-label='More TrustNest services' className='border-t border-slate-100 bg-brand-50'>
         <div className='mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-1 px-4 py-2 sm:px-8'>
-          {future.map(label => <Link key={label} href='/community' className='inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-brand-700'>{label} <span className='text-slate-600'>(Coming soon)</span><ArrowUpRight size={12} /></Link>)}
+          {discovery.map(([href, label]) => <Link key={href} href={href} className='inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-brand-700'>{label}<ArrowUpRight size={12} aria-hidden /></Link>)}
         </div>
       </nav>
     </header>

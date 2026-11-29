@@ -3,13 +3,14 @@ import { workspaceFields } from '@/utils/actionFields.mjs';
 import connectDB from '@/config/database';
 import { getSessionUser } from '@/utils/getSessionUser';
 import { sameOrigin } from '@/utils/security.mjs';
-import { validCalendarDate } from '@/utils/marketplace.mjs';
+import { counties, validCalendarDate } from '@/utils/marketplace.mjs';
+import { businessWebsite, serviceCategories } from '@/config/services.mjs';
 import { writeLimit } from '@/utils/writeLimit';
 import { reportReasons, viewingTransition } from '@/utils/workflow.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
 import Property from '@/models/Property';
 import User from '@/models/User';
-import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification } from '@/models/Marketplace';
+import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification, LocalService } from '@/models/Marketplace';
 
 export async function GET(request) {
   const session = await getSessionUser();
@@ -41,6 +42,20 @@ export async function POST(request) {
     await connectDB();
     const limited = await writeLimit(userId, 'workspace', 35);
     if (limited) return limited;
+    if (action === 'service-submit') {
+      if (!['tenant', 'landlord'].includes(role)) return problem('An applicant account is required.', 403);
+      const name = cleanText(body.name, 100);
+      const description = cleanText(body.description, 600);
+      const website = businessWebsite(body.website);
+      if (!name || !description || !website || !counties.includes(body.county) || !serviceCategories.includes(body.category)) return problem('Check your service details.');
+      try {
+        await LocalService.create({ owner: userId, name, description, website, county: body.county, category: body.category });
+        return privateJson({ message: 'Service submitted for moderation.' }, 201);
+      } catch (error) {
+        if (error.code === 11000) return problem('This website already has a submission from your account.', 409);
+        throw error;
+      }
+    }
     if (action === 'notification-read' || action === 'notifications-read') {
       if (action === 'notification-read' && !validId(body.id)) return problem('Invalid notification.');
       await Notification.updateMany({ user: userId, readAt: null, ...(action === 'notification-read' ? { _id: body.id } : {}) }, { $set: { readAt: new Date() } });
@@ -56,22 +71,34 @@ export async function POST(request) {
     }
 
     if (action === 'verification') {
-      if (role !== 'landlord') return problem('Landlord access required.', 403);
+      if (!['tenant', 'landlord'].includes(role)) return problem('Tenant or landlord access required.', 403);
       const name = cleanText(body.name, 100);
       const statement = cleanText(body.statement, 600);
-      if (!name || !statement) return problem('Provide a name and verification statement.');
+      const capacity = body.capacity;
+      if (!name || !statement || (capacity !== undefined && !['owner', 'authorized-agent'].includes(capacity))) return problem('Check your verification details.');
       const previous = await Verification.findOne({ landlord: userId }).select('status').lean();
       if (previous && ['pending', 'approved', 'suspended'].includes(previous.status)) return problem('A verification submission is already on file.', 409);
-      await Verification.updateOne({ landlord: userId, ...(previous ? { status: 'rejected' } : { status: { $exists: false } }) }, { $set: { name, statement, status: 'pending' } }, { upsert: !previous });
-      return privateJson({ message: 'Verification submitted.' }, 201);
+      try {
+        const submission = await Verification.updateOne(
+          { landlord: userId, ...(previous ? { status: { $in: ['rejected', 'needs-info'] } } : { status: { $exists: false } }) },
+          { $set: { name, statement, status: 'pending', ...(capacity ? { capacity } : {}) }, $unset: { reviewNote: '', reviewedAt: '' } },
+          { upsert: !previous, runValidators: true },
+        );
+        if (!submission.modifiedCount && !submission.upsertedCount) return problem('A verification submission is already on file.', 409);
+        return privateJson({ message: 'Verification submitted.' }, 201);
+      } catch (error) {
+        if (error.code === 11000) return problem('A verification submission is already on file.', 409);
+        throw error;
+      }
     }
 
     if (action === 'viewing-update') {
-      const from = viewingTransition(role, body.status);
+      const participant = role === 'landlord' && body.status === 'cancelled' ? 'tenant' : role;
+      const from = viewingTransition(participant, body.status);
       if (!from || !validId(body.id)) return problem('Invalid viewing change.');
-      const viewing = await Viewing.findOneAndUpdate({ _id: body.id, [role]: userId, status: { $in: from } }, { $set: { status: body.status } }, { new: true }).lean();
+      const viewing = await Viewing.findOneAndUpdate({ _id: body.id, [participant]: userId, status: { $in: from } }, { $set: { status: body.status } }, { new: true }).lean();
       if (!viewing) return problem('Viewing request unavailable.', 404);
-      await notify(role === 'tenant' ? viewing.landlord : viewing.tenant, 'Viewing request: ' + body.status, '/dashboard#viewings');
+      await notify(participant === 'tenant' ? viewing.landlord : viewing.tenant, 'Viewing request: ' + body.status, '/dashboard#viewings');
       return privateJson({ message: 'Viewing updated.' });
     }
 

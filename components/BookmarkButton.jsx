@@ -52,7 +52,7 @@ export default function BookmarkButton({ property, initiallySaved = false, onSav
 
   return (
     <button type='button' onClick={update} disabled={busy || checking || status === 'loading'} aria-pressed={saved} aria-label={saved ? `Remove ${property.name} from saved rentals` : `Save ${property.name}`}
-      className='inline-flex items-center gap-2 rounded-lg border border-emerald-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-emerald-50 disabled:opacity-60'>
+      className='inline-flex items-center gap-2 rounded-lg border border-brand-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60'>
       {saved ? <FaBookmark aria-hidden /> : <FaRegBookmark aria-hidden />}
       {saved ? 'Saved' : 'Save'}
     </button>
