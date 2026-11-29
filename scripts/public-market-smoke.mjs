@@ -7,7 +7,9 @@ import { demoListings } from '../config/demoListings.mjs';
 const base = process.env.TRUSTNEST_TEST_MONGO;
 if (!/^mongodb:\/\/127\.0\.0\.1:\d{1,5}$/.test(base ?? '')) throw new Error('Use a dedicated loopback MongoDB daemon.');
 const database = 'trustnest_demo_market_' + new ObjectId().toHexString();
-const origin = 'http://127.0.0.1:3197';
+const port = process.env.TRUSTNEST_MARKET_TEST_PORT ?? '3197';
+if (!/^\d{4,5}$/.test(port) || Number(port) > 65535) throw new Error('Use a valid loopback test port.');
+const origin = 'http://127.0.0.1:' + port;
 const starter = {
   name: 'Synthetic market regression', type: 'House', owner: new ObjectId(),
   location: { city: 'Dublin', county: 'Dublin', street: 'Private test street' }, rates: { monthly: 1250 },
@@ -25,7 +27,7 @@ try {
       { ...starter, _id: pending, is_demo: false, status: 'pending', marketApproved: true },
       { ...starter, _id: old, is_demo: false, status: 'active' },
     ]);
-    server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3197'], {
+    server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port], {
       stdio: 'inherit',
       env: { ...process.env, MONGODB_URI: connected ? base + '/' + database : '', NEXTAUTH_SECRET: '', NEXTAUTH_URL: origin, TRUSTNEST_PUBLIC_MARKET: 'true' },
     });
