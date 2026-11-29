@@ -7,6 +7,7 @@ import Hero from '@/components/Hero';
 import PropertyCard from '@/components/PropertyCard';
 import RentalSafety from '@/components/RentalSafety';
 import { listRentals } from '@/utils/catalogue';
+import { credentialsConfigured, publicMarket, registrationOpen } from '@/config/marketMode.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,7 +92,7 @@ export default function HomePage() {
         <section className='grid gap-5 rounded-2xl bg-slate-900 p-6 text-white sm:grid-cols-2 sm:p-8'>
           <div><h2 className='text-2xl font-bold'>How TrustNest works</h2><p className='my-3 text-slate-200'>Compare Irish rentals, save your shortlist, then contact the landlord or request a viewing from the listing.</p><Link href='/info/guide' className='underline'>Read the rental guide</Link></div>
           <div className='flex flex-wrap items-center gap-3'>
-            {process.env.TRUSTNEST_ACADEMIC_DEMO === 'true'
+            {publicMarket() && !registrationOpen() ? <Link href={credentialsConfigured() ? '/account' : '/discover/external'} className='tn-button bg-white text-brand-800'>{credentialsConfigured() ? 'Sign in' : 'Browse external providers'}</Link> : process.env.TRUSTNEST_ACADEMIC_DEMO === 'true'
               ? <Link href='/account' className='rounded bg-white px-4 py-2 font-semibold text-slate-900'>Sign in with a demo account</Link>
               : <><Link href='/account?mode=register&role=tenant' className='rounded bg-white px-4 py-2 font-semibold text-slate-900'>Register as a tenant</Link><Link href='/account?mode=register&role=landlord' className='rounded bg-brand-600 px-4 py-2 font-semibold text-white'>Register as a landlord</Link></>}
           </div>

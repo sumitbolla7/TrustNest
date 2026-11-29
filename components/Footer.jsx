@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { publicMarket } from '@/config/marketMode.mjs';
 
 const links = [
   ['/properties', 'Find a home'],
   ['/properties/demo', 'Sample rentals'],
-  ['/#rental-safety', 'Rental safety'],
+  ['/trust-safety', 'Rental safety'],
   ['/community', 'Community services'],
   ['/discover/resources', 'Irish resources'],
   ['/info/about', 'About'],
@@ -25,7 +26,7 @@ export default function Footer() {
           <div><p className='font-bold text-brand-800'>TrustNest</p><p className='text-sm'>Find home. Find trust.</p></div>
         </div>
         <nav aria-label='Footer' className='flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold'>
-          {links.map(([href, label]) => <Link key={href} href={href} className='text-brand-700 hover:underline'>{label}</Link>)}
+          {links.filter(([href]) => href !== '/properties/demo' || !publicMarket()).map(([href, label]) => <Link key={href} href={href} className='text-brand-700 hover:underline'>{label}</Link>)}
         </nav>
         <small>© {new Date().getFullYear()} TrustNest</small>
       </div>

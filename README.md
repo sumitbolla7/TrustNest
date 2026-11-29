@@ -10,6 +10,7 @@ TrustNest is a community platform in development for people in Ireland. The curr
 
 - [Development progress](#development-progress)
 - [Phase 10 marketplace expansion](#phase-10-marketplace-expansion)
+- [Phase 11 public marketplace](#phase-11-public-marketplace)
 - [Features](#features)
 - [Phase 5 — Full-stack rental workflows](#phase-5--full-stack-rental-workflows)
 - [Stack and structure](#stack-and-structure)
@@ -62,6 +63,14 @@ flowchart LR
 ```
 
 See [Phase 10 scope and validation](docs/PHASE-10.md) for remaining features and deployment limits. [Photo attribution](IMAGE_CREDITS.md) and [upstream attribution](LICENSE.md) remain part of the project.
+
+## Phase 11 public marketplace
+
+The public catalogue displays only active, explicitly reviewed native listings. Local fixtures stay in the development catalogue with their fictional labels. Real external search, employment, LDA cost rental and trades sources open on their original websites. The RTB rent snapshot records its reporting period and separates registered tenancy rents from asking prices.
+
+Tenants can submit a short application on eligible native listings. Participants can review, decline or withdraw applications from their dashboards. The rental scam checker uses a browser-only checklist and links to the CCPC and Threshold.
+
+See the [Irish market research](docs/MARKET-RESEARCH.md), [authentication configuration and roles](docs/AUTHENTICATION.md) and [Phase 11 implementation and limits](docs/PHASE-11.md).
 
 ## Features
 

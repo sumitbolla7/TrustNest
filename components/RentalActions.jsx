@@ -22,6 +22,12 @@ export default function RentalActions({ id, role }) {
             <label>Optional message<textarea name='message' maxLength={600} className={input} /></label>
           </WorkspaceForm>
         </details>
+        <details className='mt-3'><summary className='cursor-pointer font-medium'>Apply for this rental</summary>
+          <WorkspaceForm action='application' label='Submit application' data={{ property: id }}>
+            <label>Short application<textarea name='statement' required maxLength={600} className={input} /></label>
+            <p className='text-sm text-slate-700'>Leave out identity documents, bank details and payment information.</p>
+          </WorkspaceForm>
+        </details>
       </>}
       <details className='mt-3'><summary className='cursor-pointer font-medium'>Report suspicious listing</summary>
         <WorkspaceForm action='report' label='Submit private report' data={{ property: id }}>

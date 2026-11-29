@@ -13,6 +13,7 @@ const UserSchema = new Schema(
     },
     role: { type: String, enum: ['tenant', 'landlord', 'admin'], default: 'tenant' },
     passwordHash: { type: String, select: false },
+    googleSubject: { type: String, unique: true, sparse: true, select: false },
     emailVerified: { type: Boolean, default: false },
     suspended: { type: Boolean, default: false },
     deleted: { type: Boolean, default: false },

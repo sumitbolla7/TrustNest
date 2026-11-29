@@ -124,6 +124,17 @@ try {
   assert.equal((await api('/api/bookmarks', { headers: { cookie: tenant } }).then(res => res.json())).length, 1);
   assert.equal((await submit('/api/bookmarks', { propertyId: property, saved: false }, tenant)).status, 200);
   const enquiry = await workspace(tenant, { action: 'enquiry', property, message: 'Could I view the rental?' });
+  const application = { action: 'application', property, statement: 'Fictional application statement' };
+  assert.equal((await workspace(tenant, application)).status, 201);
+  assert.equal((await workspace(tenant, application)).status, 409);
+  const applicationId = String((await db.collection('rentalapplications').findOne())._id);
+  const review = { action: 'application-update', id: applicationId, status: 'reviewed' };
+  assert.equal((await workspace(tenant, review)).status, 403);
+  assert.equal((await workspace(admin, review)).status, 403);
+  assert.equal((await workspace(landlord, review)).status, 200);
+  assert.ok((await (await page('/dashboard', tenant)).text()).includes(application.statement));
+  assert.ok(!(await (await page('/dashboard/admin', admin)).text()).includes(application.statement));
+  assert.equal((await workspace(tenant, { ...review, status: 'withdrawn' })).status, 200);
   assert.equal(enquiry.status, 201);
   const { conversation } = await enquiry.json();
   assert.equal((await api('/api/workspace?conversation=' + conversation, { headers: { cookie: admin } })).status, 404);

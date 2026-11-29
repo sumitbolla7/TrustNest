@@ -1,3 +1,4 @@
+import { publicRentalScope } from '@/config/marketMode.mjs';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardShell from '@/components/DashboardShell';
 import mongoose from 'mongoose';
@@ -6,7 +7,7 @@ import { redirect } from 'next/navigation';
 import connectDB from '@/config/database';
 import User from '@/models/User';
 import Property from '@/models/Property';
-import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification } from '@/models/Marketplace';
+import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification, RentalApplication } from '@/models/Marketplace';
 import { getSessionUser } from '@/utils/getSessionUser';
 import WorkspaceForm from '@/components/WorkspaceForm';
 import DeleteRental from '@/components/DeleteRental';
@@ -29,21 +30,22 @@ export default async function Dashboard() {
   const role = session.user.role;
   const landlord = role === 'landlord';
   const scope = landlord ? { $or: [{ landlord: id }, { tenant: id }] } : { tenant: id };
-  const [account, listings, totals, conversations, viewings, verification, reports, notices, unread, unreadMessages, savedCount] = await Promise.all([
+  const [account, listings, totals, conversations, viewings, applications, verification, reports, notices, unread, unreadMessages, savedCount] = await Promise.all([
     User.findById(id).select('username notificationsEnabled savedSearches').lean(),
     landlord ? Property.find({ owner: id }).select('name status updatedAt').sort({ updatedAt: -1 }).limit(50).lean() : [],
     landlord ? Property.aggregate([{ $match: { owner: new mongoose.Types.ObjectId(id) } }, { $group: { _id: { $ifNull: ['$status', 'active'] }, total: { $sum: 1 } } }]) : [],
     Conversation.find(scope).sort({ updatedAt: -1 }).limit(50).lean(),
     Viewing.find(scope).sort({ createdAt: -1 }).limit(50).lean(),
+    RentalApplication.find(scope).sort({ updatedAt: -1 }).limit(50).lean(),
     landlord ? Verification.findOne({ landlord: id }).select('status reviewNote').lean() : null,
     ScamReport.find({ reporter: id }).select('reason status').sort({ createdAt: -1 }).limit(50).lean(),
     Notification.find({ user: id }).sort({ createdAt: -1 }).limit(40).lean(),
     Notification.countDocuments({ user: id, readAt: null }),
     ThreadMessage.aggregate([{ $match: { recipient: new mongoose.Types.ObjectId(id), readAt: null } }, { $group: { _id: '$conversation', total: { $sum: 1 } } }]),
-    Property.countDocuments({ status: { $in: ['active', null] }, _id: { $in: (await User.findById(id).select('bookmarks').lean())?.bookmarks ?? [] } }),
+    Property.countDocuments({ ...publicRentalScope(), _id: { $in: (await User.findById(id).select('bookmarks').lean())?.bookmarks ?? [] } }),
   ]);
   const unreadByThread = Object.fromEntries(unreadMessages.map(item => [String(item._id), item.total]));
-  const rentalIds = [...new Set([...conversations, ...viewings].map(item => String(item.property)))];
+  const rentalIds = [...new Set([...conversations, ...viewings, ...applications].map(item => String(item.property)))];
   const rentalNames = Object.fromEntries((await Property.find({ _id: { $in: rentalIds } }).select('name').lean()).map(item => [String(item._id), item.name]));
   const counts = Object.fromEntries(totals.map(item => [item._id, item.total]));
   return (
@@ -107,6 +109,18 @@ export default async function Dashboard() {
             <p>{rentalNames[String(item.property)] ?? 'Unavailable rental'} · {item.date} at {item.time} <StatusBadge status={item.status} /></p>
             {item.message && <p className='break-words text-sm'>{item.message}</p>}
             <div className='flex flex-wrap gap-2'>{(String(item.landlord) === id ? item.status === 'pending' ? ['accepted', 'declined'] : item.status === 'accepted' ? ['completed'] : [] : ['pending', 'accepted'].includes(item.status) ? ['cancelled'] : []).map(status => <WorkspaceForm key={status} action='viewing-update' data={{ id: String(item._id), status }} label={{accepted:'Accept',declined:'Decline',completed:'Mark complete',cancelled:'Cancel request'}[status]} />)}</div>
+          </li>)}</ul>
+        </Panel>
+        <Panel id='applications' title='Rental applications'>
+          {!applications.length && <p>No rental applications yet.</p>}
+          <ul className='divide-y'>{applications.map(item => <li key={String(item._id)} className='py-3'>
+            <p>{rentalNames[String(item.property)] ?? 'Unavailable rental'} <StatusBadge status={item.status} /></p>
+            <p className='break-words'>{item.statement}</p>
+            {String(item.landlord) === id && item.status === 'pending' && <div className='flex flex-wrap gap-2'>
+              <WorkspaceForm action='application-update' data={{ id: String(item._id), status: 'reviewed' }} label='Mark reviewed' />
+              <WorkspaceForm action='application-update' data={{ id: String(item._id), status: 'declined' }} label='Decline application' />
+            </div>}
+            {String(item.tenant) === id && ['pending', 'reviewed'].includes(item.status) && <WorkspaceForm action='application-update' data={{ id: String(item._id), status: 'withdrawn' }} label='Withdraw application' />}
           </li>)}</ul>
         </Panel>
         <Panel id='reports' title='Submitted reports'>

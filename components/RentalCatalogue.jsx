@@ -5,6 +5,7 @@ import PropertyCard from '@/components/PropertyCard';
 import SavedSearchForm from '@/components/SavedSearchForm';
 import { listRentals } from '@/utils/catalogue';
 import { listingFilters } from '@/utils/marketplace.mjs';
+import { publicMarket } from '@/config/marketMode.mjs';
 
 export default async function RentalCatalogue({ searchParams, sample = false }) {
   const values = await searchParams;
@@ -39,7 +40,7 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
   return (
     <section className='mx-auto max-w-7xl px-4 py-10 sm:px-8'>
       <h1 className='text-4xl font-bold tracking-tight text-brand-800'>{sample ? 'Sample rentals' : 'Find a home'}</h1>
-      <p className='mt-2 mb-6 text-slate-600'>{sample || !process.env.MONGODB_URI ? 'Fictional sample rentals for exploring TrustNest.' : 'Browse rentals across the 26 counties in the Republic of Ireland.'}</p>
+      <p className='mt-2 mb-6 text-slate-600'>{!publicMarket() && (sample || !process.env.MONGODB_URI) ? 'Fictional sample rentals for exploring TrustNest.' : 'Browse rentals across the 26 counties in the Republic of Ireland.'}</p>
       <FilterDrawer><RentalFilters values={values} action={action} /></FilterDrawer>
       <div className='mt-5 grid items-start gap-7 lg:grid-cols-[16rem_minmax(0,1fr)]'>
         <aside className='tn-panel hidden p-5 lg:block'><h2 className='mb-4 text-lg font-bold'>Rental filters</h2><RentalFilters values={values} action={action} /></aside>
@@ -52,7 +53,7 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
             <div className={filters.view === 'list' ? 'grid max-w-4xl gap-4' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'}>
               {results.properties.map(property => <PropertyCard key={property._id} property={property} sample={sample} from={from} list={filters.view === 'list'} />)}
             </div>
-          ) : <p className='rounded-xl border bg-white p-6'>No rentals on this page. Try changing your filters or returning to the first page.</p>}
+          ) : <p className='rounded-xl border bg-white p-6'>No rentals match this search. Try changing your filters or <Link href='/discover/external' className='text-brand-700 underline'>browse external providers</Link>.</p>}
           {((filters.page > 1) || results.total > filters.pageSize) && (
             <nav aria-label='Rental pages' className='mt-8 flex flex-wrap items-center gap-4'>
               {filters.page > 1 && <Link href={linkFor(filters.page - 1)} className='rounded-lg border px-4 py-2'>Previous</Link>}

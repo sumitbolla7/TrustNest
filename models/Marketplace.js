@@ -13,6 +13,11 @@ export const Conversation = define('Conversation', { property: id, tenant: id, l
 ]);
 export const ThreadMessage = define('ThreadMessage', { conversation: id, sender: id, recipient: id, body: { type: String, required: true, maxlength: 4000 }, readAt: Date }, [[{ conversation: 1, createdAt: -1 }], [{ recipient: 1, readAt: 1 }]]);
 export const Viewing = define('Viewing', { property: id, tenant: id, landlord: id, date: String, time: String, message: String, status: status(['pending', 'accepted', 'declined', 'cancelled', 'completed'], 'pending') }, [[{ tenant: 1, createdAt: -1 }], [{ landlord: 1, createdAt: -1 }]]);
+export const RentalApplication = define('RentalApplication', {
+  property: id, tenant: id, landlord: id,
+  statement: { type: String, required: true, maxlength: 600 },
+  status: status(['pending', 'reviewed', 'declined', 'withdrawn'], 'pending'),
+}, [[{ property: 1, tenant: 1 }, { unique: true }], [{ tenant: 1, updatedAt: -1 }], [{ landlord: 1, updatedAt: -1 }]]);
 export const Verification = define('Verification', {
   landlord: id, name: String, statement: String,
   capacity: { type: String, enum: ['owner', 'authorized-agent'] },
@@ -29,6 +34,7 @@ export const LocalService = define('LocalService', {
   category: { type: String, required: true, maxlength: 40 },
   county: { type: String, required: true, maxlength: 35 },
   website: { type: String, required: true, maxlength: 300 },
+  marketApproved: { type: Boolean, default: false },
   description: { type: String, required: true, maxlength: 600 },
   status: status(['pending', 'approved', 'rejected'], 'pending'),
 }, [[{ status: 1, county: 1, category: 1 }], [{ owner: 1, website: 1 }, { unique: true }]]);

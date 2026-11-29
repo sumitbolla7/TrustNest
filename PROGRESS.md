@@ -74,3 +74,9 @@
 - Lint, 20 unit tests, optimized build, HTTP smoke, both isolated MongoDB suites and browser checks at six viewport widths passed. The production dependency audit passed. Three moderate development-tool advisories remain.
 - The [Phase 10 implementation record](docs/PHASE-10.md) lists remaining advanced workflows and provider prerequisites. No deployment or paid infrastructure change occurred.
 - Added account-scoped saved searches, a BER filter and a step-free access amenity. Saved searches use validated internal catalogue paths and are cleared on account deletion.
+
+## Phase 11 public marketplace
+
+- Added explicit public inventory approval and fixture exclusion, official Irish discovery links, a source-dated RTB snapshot, private rental applications and a browser-only scam checker.
+- Production-shaped smoke checks passed with and without isolated MongoDB. The connected suites passed, four generated local accounts signed in, and responsive browser checks passed at six widths.
+- No provider credentials were copied or changed. Live sign-in still needs the dedicated database and NextAuth environment configuration. [Authentication handover](docs/AUTHENTICATION.md) and [market research](docs/MARKET-RESEARCH.md) record the setup and source limitations.

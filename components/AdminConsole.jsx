@@ -12,7 +12,7 @@ function Panel({ title, children }) {
   return <section className='rounded-xl border bg-white p-5'><h2 className='mb-4 text-lg font-bold'>{title}</h2>{children}</section>;
 }
 
-export default function AdminConsole() {
+export default function AdminConsole({ publishingPublicly }) {
   const [search, setSearch] = useState('');
   const [section, setSection] = useState('users');
   const [status, setStatus] = useState('');
@@ -27,7 +27,10 @@ export default function AdminConsole() {
     return () => controller.abort();
   }, [search, section, status, page, version]);
   const buttons = (action, row, options) => (
-    <div className='flex flex-wrap gap-2'>{options.map(([status, label]) => <WorkspaceForm key={status} endpoint='/api/admin' action={action} data={{ id: row._id, status }} label={label} confirmText={['removed','suspended'].includes(status) ? label + '?' : undefined} onSuccess={() => refresh(value => value + 1)} />)}</div>
+    <div className='flex flex-wrap gap-2'>{options.map(([status, label]) => {
+      const publish = publishingPublicly && ((action === 'listing' && status === 'active') || (action === 'service' && status === 'approved'));
+      return <WorkspaceForm key={status} endpoint='/api/admin' action={action} data={{ id: row._id, status, ...(publish ? { confirmPublic: true } : {}) }} label={label} confirmText={publish ? 'Confirm that this record is genuine and authorized for public display.' : ['removed','suspended'].includes(status) ? label + '?' : undefined} onSuccess={() => refresh(value => value + 1)} />;
+    })}</div>
   );
   return <DashboardShell title='Administration' links={[['#overview','Platform overview'],['#moderation','Moderation queues'],['#sources','External sources']]}><section id='overview'>
     <h1 className='mb-5 text-3xl font-bold text-brand-800'>Administrator dashboard</h1>

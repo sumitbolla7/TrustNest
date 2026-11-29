@@ -8,6 +8,7 @@ import { getSessionUser } from '@/utils/getSessionUser';
 import { literalSearch, sameOrigin } from '@/utils/security.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
 import { writeLimit } from '@/utils/writeLimit';
+import { publicMarket } from '@/config/marketMode.mjs';
 
 export async function GET(request) {
   const session = await getSessionUser();
@@ -59,7 +60,7 @@ export async function POST(request) {
   if (!sameOrigin(request, process.env.NEXTAUTH_URL)) return problem('Forbidden origin', 403);
   const session = await getSessionUser();
   if (session?.user.role !== 'admin') return problem('Administrator access required.', session ? 403 : 401);
-  const input = await readJsonObject(request, 4096, ['action','id','status','note']);
+  const input = await readJsonObject(request, 4096, ['action','id','status','note','confirmPublic']);
   if (input.status) return problem('Invalid request body.', input.status);
   const body = input.data;
   if (!validId(body?.id)) return problem('Invalid resource.');
@@ -68,6 +69,8 @@ export async function POST(request) {
   if (typeof action !== 'string' || typeof status !== 'string' || !Object.hasOwn(actions, action) || !actions[action].includes(status)) return problem('Invalid moderation action.');
   const note = body.note === undefined ? '' : cleanText(body.note, 400);
   if (note === null || (status === 'needs-info' && !note)) return problem('Provide a review note of up to 400 characters.');
+  const publish = publicMarket() && ((action === 'listing' && status === 'active') || (action === 'service' && status === 'approved'));
+  if (publish && body.confirmPublic !== true) return problem('Confirm that the reviewed record is genuine and authorized for public display.');
   try {
     const limited = await writeLimit(session.userId, 'moderate', 30);
     if (limited) return limited;
@@ -77,7 +80,7 @@ export async function POST(request) {
     if (action === 'account' && ['suspended', 'active'].includes(status)) {
       result = await User.findOneAndUpdate({ _id: id, role: { $ne: 'admin' }, deleted: { $ne: true }, suspended: status === 'suspended' ? { $ne: true } : true }, { $set: { suspended: status === 'suspended' }, $inc: { sessionVersion: 1 } });
     } else if (action === 'listing' && ['active', 'rejected', 'removed'].includes(status)) {
-      result = await Property.findOneAndUpdate({ _id: id, is_demo: { $ne: true }, status: status === 'removed' ? { $ne: 'removed' } : 'pending' }, { $set: { status } });
+      result = await Property.findOneAndUpdate({ _id: id, is_demo: { $ne: true }, status: status === 'removed' ? { $ne: 'removed' } : 'pending' }, { $set: { status, marketApproved: publish } });
       recipient = result?.owner;
     } else if (action === 'verification') {
       result = await Verification.findOneAndUpdate({ _id: id, status: status === 'suspended' ? 'approved' : 'pending' }, { $set: { status, reviewNote: note, reviewedAt: new Date() } });
@@ -88,7 +91,7 @@ export async function POST(request) {
         recipient = result.landlord;
       }
     } else if (action === 'service') {
-      result = await LocalService.findOneAndUpdate({ _id: id, status: { $in: status === 'rejected' ? ['pending', 'approved'] : ['pending'] } }, { $set: { status } });
+      result = await LocalService.findOneAndUpdate({ _id: id, status: { $in: status === 'rejected' ? ['pending', 'approved'] : ['pending'] } }, { $set: { status, marketApproved: publish } });
       recipient = result?.owner;
     } else if (action === 'report' && ['in-review', 'resolved', 'dismissed'].includes(status)) {
       result = await ScamReport.findOneAndUpdate({ _id: id, status: { $in: status === 'in-review' ? ['open'] : ['open', 'in-review'] } }, { $set: { status } });

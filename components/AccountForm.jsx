@@ -8,7 +8,7 @@ import { getProviders, signIn } from 'next-auth/react';
 
 const titles = { login: 'Sign in', register: 'Create your account', forgot: 'Reset your password', resend: 'Resend verification', verify: 'Verify your email', reset: 'Choose a new password' };
 
-export default function AccountForm({ registrationOpen, emailAvailable }) {
+export default function AccountForm({ credentialsAvailable, registrationOpen, emailAvailable }) {
   const params = useSearchParams();
   const router = useRouter();
   const mode = Object.hasOwn(titles, params.get('mode')) ? params.get('mode') : 'login';
@@ -45,9 +45,10 @@ export default function AccountForm({ registrationOpen, emailAvailable }) {
     <section className='tn-panel mx-4 my-10 max-w-lg p-5 sm:mx-auto sm:p-9'>
       <ShieldCheck aria-hidden className='mb-4 text-brand-500' size={30} />
       <h1 className='mb-5 text-3xl font-bold text-brand-800'>{titles[mode]}</h1>
-      {registrationClosed && <p>Public registration is closed. Ask the project maintainer for a demonstration account.</p>}
+      {!credentialsAvailable && <p role='status'>Account sign-in is currently unavailable.</p>}
+      {registrationClosed && <p>Public registration is closed.</p>}
       {emailUnavailable && <p>Account email is unavailable. Contact the project maintainer for help signing in.</p>}
-      {!registrationClosed && !emailUnavailable && <form className='grid gap-4' onSubmit={submit}>
+      {credentialsAvailable && !registrationClosed && !emailUnavailable && <form className='grid gap-4' onSubmit={submit}>
         {mode === 'register' && <><label>Name<input className={field} name='name' maxLength={60} required /></label>
           <label>Account type<select className={field} name='role' defaultValue={params.get('role') === 'landlord' ? 'landlord' : 'tenant'}><option value='tenant'>Tenant</option><option value='landlord'>Landlord</option></select></label></>}
         {['register', 'login', 'forgot', 'resend'].includes(mode) && <label>Email<input className={field} type='email' name='email' autoComplete='email' maxLength={254} required /></label>}

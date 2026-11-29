@@ -52,6 +52,7 @@ const PropertySchema = new Schema(
     shared: Boolean,
     student: Boolean,
     is_demo: { type: Boolean, default: false },
+    marketApproved: { type: Boolean, default: false },
     demoKey: String,
     square_metres: Number,
     square_feet: Number,

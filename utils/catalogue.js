@@ -6,6 +6,7 @@ import { demoListings } from '@/config/demoListings.mjs';
 import Property from '@/models/Property';
 import { literalSearch } from '@/utils/security.mjs';
 import { normaliseTown } from '@/utils/marketplace.mjs';
+import { publicMarket, publicRentalScope } from '@/config/marketMode.mjs';
 
 const sorts = {
   newest: { createdAt: -1, _id: -1 },
@@ -34,7 +35,7 @@ function safeImage(image) {
 }
 
 function mongoFilter(filters, featured) {
-  const query = { status: { $in: ['active', null] } };
+  const query = publicRentalScope();
   const clauses = [];
   if (featured) query.is_featured = true;
   if (filters.county) query['location.county'] = filters.county;
@@ -81,6 +82,7 @@ function matchDemo(listing, f, featured) {
 
 export async function listRentals(filters, { featured = false, sample = false, includeTotal = true } = {}) {
   const skip = (filters.page - 1) * filters.pageSize;
+  if (publicMarket() && (sample || !process.env.MONGODB_URI)) return { total: 0, properties: [] };
   if (sample || !process.env.MONGODB_URI) {
     const matches = demoListings.filter(listing => matchDemo(listing, filters, featured));
     matches.sort((a, b) => ['newest', 'oldest'].includes(filters.sort)
@@ -99,12 +101,13 @@ export async function listRentals(filters, { featured = false, sample = false, i
 }
 
 const getRental = cache(async function getRental(id, sample) {
+  if (publicMarket() && (sample || !process.env.MONGODB_URI)) return null;
   if (sample || !process.env.MONGODB_URI) {
     const listing = demoListings.find(item => item._id === id);
     return listing ? publicListing(listing) : null;
   }
   await connectDB();
-  const listing = await Property.findOne({ _id: id, status: { $in: ['active', null] } }).select(publicListingFields + ' owner').lean().maxTimeMS(3000);
+  const listing = await Property.findOne({ _id: id, ...publicRentalScope() }).select(publicListingFields + ' owner').lean().maxTimeMS(3000);
   if (!listing) return null;
   const landlord = listing.owner && await User.findOne({ _id: listing.owner, suspended: { $ne: true } }).select('username landlordVerification role').lean();
   return publicListing({ ...listing, landlord: landlord ? { name: landlord.username, verified: landlord.role === 'landlord' && landlord.landlordVerification === 'approved' } : undefined });

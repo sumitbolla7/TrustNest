@@ -90,3 +90,5 @@ Fallback SVGs in `public/rentals/` are original TrustNest illustrations.
 ## Phase 10 display update
 
 TrustNest continues to use the existing 80 licensed WebP assets listed above. Bundled WebPs load directly and keep their attribution. An illustration is used where an owner has supplied no usable photo. External provider cards use text and link to the original site.
+
+Phase 11 keeps these licensed photos for site context and the local demo. External sources use text cards. Live native records display owner uploads when supplied and a labelled illustration when unavailable.

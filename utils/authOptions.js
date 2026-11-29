@@ -5,8 +5,9 @@ import { writeLimit } from '@/utils/writeLimit';
 import { normalEmail, tokenHash, verifyPassword } from '@/utils/passwords.mjs';
 import GoogleProvider from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { credentialsConfigured } from '@/config/marketMode.mjs';
 
-const enabled = Boolean(process.env.MONGODB_URI && process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_URL);
+const enabled = credentialsConfigured();
 const google = enabled && process.env.TRUSTNEST_ACADEMIC_DEMO !== 'true' && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
 export const authOptions = {
   pages: { signIn: '/account' },
@@ -31,21 +32,23 @@ export const authOptions = {
     async signIn({ account, profile }) {
       if (account?.provider !== 'google') return true;
       const email = normalEmail(profile?.email);
-      if (!email || profile.email_verified !== true) return false;
+      const subject = account.providerAccountId;
+      if (!email || profile.email_verified !== true || typeof subject !== 'string' || !subject || subject.length > 255) return false;
       await connectDB();
-      const user = await User.findOne({ email }).select('suspended emailVerified').lean();
-      if (user?.suspended) return false;
-      if (user && !user.emailVerified) {
-        await User.updateOne({ _id: user._id, emailVerified: { $ne: true } }, { $set: { emailVerified: true }, $unset: { passwordHash: 1, resetLink: 1, verifyLink: 1 }, $inc: { sessionVersion: 1 } });
-        return true;
+      const user = await User.findOne({ email }).select('suspended deleted +googleSubject').lean();
+      if (user) return !user.suspended && !user.deleted && user.googleSubject === subject;
+      try {
+        await User.create({ email, emailVerified: true, googleSubject: subject, username: (profile.name || email.split('@')[0]).slice(0, 40), image: profile.picture });
+      } catch (error) {
+        if (error.code === 11000) return false;
+        throw error;
       }
-      await User.updateOne({ email }, { $set: { emailVerified: true }, $setOnInsert: { username: (profile.name || email.split('@')[0]).slice(0, 40), image: profile.picture } }, { upsert: true });
       return true;
     },
     async jwt({ token, user, account }) {
       if (!account || !user) return token;
       if (account.provider === 'credentials') return { ...token, uid: user.id, version: user.version };
-      const record = await User.findOne({ email: normalEmail(user.email) }).select('sessionVersion').lean();
+      const record = await User.findOne({ email: normalEmail(user.email), googleSubject: account.providerAccountId }).select('sessionVersion').lean();
       return { ...token, uid: record ? String(record._id) : null, email: normalEmail(user.email), version: record?.sessionVersion ?? 0 };
     },
     async session({ session, token }) {

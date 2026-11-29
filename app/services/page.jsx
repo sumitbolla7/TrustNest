@@ -5,13 +5,14 @@ import { LocalService } from '@/models/Marketplace';
 import { counties } from '@/utils/marketplace.mjs';
 import { businessWebsite, serviceCategories } from '@/config/services.mjs';
 import WorkspaceForm from '@/components/WorkspaceForm';
+import { publicMarket } from '@/config/marketMode.mjs';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Local services directory | TrustNest' };
 
 export default async function ServicesPage({ searchParams }) {
   const { county, category } = await searchParams;
-  const filter = { status: 'approved' };
+  const filter = { status: 'approved', ...(publicMarket() ? { marketApproved: true } : {}) };
   if (counties.includes(county)) filter.county = county;
   if (serviceCategories.includes(category)) filter.category = category;
   let records = [], unavailable = !process.env.MONGODB_URI, session;

@@ -8,6 +8,7 @@ import { sameOrigin } from '@/utils/security.mjs';
 import { passwordHash, normalEmail, tokenHash, validPassword, verifyPassword } from '@/utils/passwords.mjs';
 import { emailEnabled, sendAccountLink } from '@/utils/account';
 import { writeLimit } from '@/utils/writeLimit';
+import { registrationOpen, publicMarket } from '@/config/marketMode.mjs';
 
 const failure = (message, status = 400) => Response.json({ message }, { status });
 const okay = message => Response.json({ message });
@@ -20,6 +21,7 @@ export async function POST(request) {
   const body = input.data;
   const action = body?.action;
   if (action === 'register' && process.env.TRUSTNEST_ACADEMIC_DEMO === 'true') return failure('Public registration is closed for the academic demonstration.', 403);
+  if (action === 'register' && publicMarket() && !registrationOpen()) return failure('Public registration is closed.', 403);
   if (!process.env.MONGODB_URI || !process.env.NEXTAUTH_SECRET) return failure('Account services are unavailable', 503);
   try {
     await connectDB();
@@ -74,7 +76,7 @@ export async function POST(request) {
     }
     if (action === 'delete') {
       if (body.confirmation !== 'DELETE' || (user.passwordHash && !await verifyPassword(body.current, user.passwordHash))) return failure('Confirm account deletion and provide your current password where applicable.');
-      const result = await User.updateOne({ _id: user._id, ...(user.passwordHash ? { passwordHash: user.passwordHash } : {}) }, { $set: { suspended: true, deleted: true, username: 'Deleted account', email: String(user._id) + '@deleted.invalid', bookmarks: [], savedSearches: [], notificationsEnabled: false }, $unset: { passwordHash: 1, image: 1, resetLink: 1, verifyLink: 1 }, $inc: { sessionVersion: 1 } });
+      const result = await User.updateOne({ _id: user._id, ...(user.passwordHash ? { passwordHash: user.passwordHash } : {}) }, { $set: { suspended: true, deleted: true, username: 'Deleted account', email: String(user._id) + '@deleted.invalid', bookmarks: [], savedSearches: [], notificationsEnabled: false }, $unset: { passwordHash: 1, googleSubject: 1, image: 1, resetLink: 1, verifyLink: 1 }, $inc: { sessionVersion: 1 } });
       if (!result.modifiedCount) return failure('Account changed. Try again.', 409);
       await Property.updateMany({ owner: user._id, is_demo: { $ne: true }, status: { $ne: 'removed' } }, { $set: { status: 'removed' } });
       return okay('Account deleted.');

@@ -7,3 +7,5 @@ A tenant submits an owner request through `/owner`. Review the authority declara
 For local services, inspect the pending business details and provider website independently before approval. Approve only authorized records, or use Unpublish to remove an approved result. TrustNest never fetches entered business websites. The sources panel displays outbound provider configuration maintained in Git. The [data sources guide](DATA-SOURCES.md) covers the maintenance check.
 
 Account suspension revokes sessions. Administrator roles are provisioned separately. Password hashes and private thread contents are excluded from these queues. CMS editing, support-ticket workflows, CSV exports, growth reports and hosted monitoring are pending.
+
+On the public marketplace, approving a property or service requires an explicit confirmation of genuine, authorized publication. Previously approved local records have no public approval flag. Route genuine listings through a fresh review before exposing them.

@@ -1,3 +1,4 @@
+import { publicMarket, publicRentalScope } from '@/config/marketMode.mjs';
 import { readJsonObject } from '@/utils/requestBody.mjs';
 import { workspaceFields } from '@/utils/actionFields.mjs';
 import connectDB from '@/config/database';
@@ -11,7 +12,7 @@ import { reportReasons, viewingTransition } from '@/utils/workflow.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
 import Property from '@/models/Property';
 import User from '@/models/User';
-import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification, LocalService } from '@/models/Marketplace';
+import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notification, LocalService, RentalApplication } from '@/models/Marketplace';
 
 export async function GET(request) {
   const session = await getSessionUser();
@@ -82,7 +83,8 @@ export async function POST(request) {
       if (role !== 'landlord' || !validId(body.id)) return problem('Landlord access required.', 403);
       const transitions = { rented: ['active', null], active: ['rented'], pending: ['draft', 'rejected', 'rented'] };
       if (!Object.hasOwn(transitions, body.status)) return problem('Invalid listing status.');
-      const updated = await Property.updateOne({ _id: body.id, owner: userId, is_demo: { $ne: true }, status: { $in: transitions[body.status] } }, { $set: { status: body.status } });
+      const reopening = publicMarket() && body.status === 'active';
+      const updated = await Property.updateOne({ _id: body.id, owner: userId, is_demo: { $ne: true }, status: { $in: transitions[body.status] }, ...(reopening ? { marketApproved: true } : {}) }, { $set: { status: body.status } });
       return updated.modifiedCount ? privateJson({ message: 'Listing status updated.' }) : problem('Listing change unavailable.', 404);
     }
 
@@ -108,6 +110,19 @@ export async function POST(request) {
       }
     }
 
+    if (action === 'application-update') {
+      if (!validId(body.id)) return problem('Invalid application.');
+      const withdraw = body.status === 'withdrawn' && ['tenant', 'landlord'].includes(role);
+      const review = role === 'landlord' && ['reviewed', 'declined'].includes(body.status);
+      if (!withdraw && !review) return problem('Application change unavailable.', 403);
+      const application = await RentalApplication.findOneAndUpdate({
+        _id: body.id, [withdraw ? 'tenant' : 'landlord']: userId,
+        status: { $in: withdraw ? ['pending', 'reviewed'] : ['pending'] },
+      }, { $set: { status: body.status } });
+      if (!application) return problem('Application change unavailable.', 404);
+      await notify(withdraw ? application.landlord : application.tenant, 'Rental application: ' + body.status, '/dashboard#applications');
+      return privateJson({ message: 'Application updated.' });
+    }
     if (action === 'viewing-update') {
       const participant = role === 'landlord' && body.status === 'cancelled' ? 'tenant' : role;
       const from = viewingTransition(participant, body.status);
@@ -142,8 +157,8 @@ export async function POST(request) {
       return privateJson({ message: 'Message sent.' }, 201);
     }
 
-    if (!['enquiry', 'viewing', 'report'].includes(action) || !validId(body.property)) return problem('Invalid rental request.');
-    const property = await Property.findOne({ _id: body.property, status: { $in: ['active', null] } }).select('owner is_demo').lean();
+    if (!['enquiry', 'viewing', 'report', 'application'].includes(action) || !validId(body.property)) return problem('Invalid rental request.');
+    const property = await Property.findOne({ _id: body.property, ...publicRentalScope() }).select('owner is_demo').lean();
     if (!property || property.is_demo || !property.owner || String(property.owner) === userId) return problem('This listing cannot receive that request.', 404);
 
     if (action === 'report') {
@@ -155,6 +170,13 @@ export async function POST(request) {
 
     if (role !== 'tenant') return problem('Tenant access required.', 403);
     if (!await User.exists({ _id: property.owner, suspended: { $ne: true } })) return problem('This landlord cannot receive requests.', 404);
+    if (action === 'application') {
+      const statement = cleanText(body.statement, 600);
+      if (!statement) return problem('Enter a short rental application.');
+      await RentalApplication.create({ property: property._id, tenant: userId, landlord: property.owner, statement });
+      await notify(property.owner, 'New rental application', '/dashboard#applications');
+      return privateJson({ message: 'Application submitted.' }, 201);
+    }
     if (action === 'viewing') {
       const message = cleanText(body.message, 600);
       if (typeof body.date !== 'string' || !validCalendarDate(body.date) || body.date < new Date().toISOString().slice(0, 10) ||
