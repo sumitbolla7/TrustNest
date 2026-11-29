@@ -10,7 +10,7 @@ import { credentialsConfigured } from '@/config/marketMode.mjs';
 const enabled = credentialsConfigured();
 const google = enabled && process.env.TRUSTNEST_ACADEMIC_DEMO !== 'true' && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
 export const authOptions = {
-  pages: { signIn: '/account' },
+  pages: { signIn: '/account', error: '/account' },
   session: { strategy: 'jwt', maxAge: 60 * 60 * 24 },
   providers: [
     ...(enabled ? [CredentialsProvider({

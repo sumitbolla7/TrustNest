@@ -45,6 +45,7 @@ export default function AccountForm({ credentialsAvailable, registrationOpen, em
     <section className='tn-panel mx-4 my-10 max-w-lg p-5 sm:mx-auto sm:p-9'>
       <ShieldCheck aria-hidden className='mb-4 text-brand-500' size={30} />
       <h1 className='mb-5 text-3xl font-bold text-brand-800'>{titles[mode]}</h1>
+      {params.has('error') && <p role='alert' className='mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800'>Sign-in could not be completed. Try your usual sign-in method, or contact support.</p>}
       {!credentialsAvailable && <p role='status'>Account sign-in is currently unavailable.</p>}
       {registrationClosed && <p>Public registration is closed.</p>}
       {emailUnavailable && <p>Account email is unavailable. Contact the project maintainer for help signing in.</p>}
@@ -63,7 +64,13 @@ export default function AccountForm({ credentialsAvailable, registrationOpen, em
         <button disabled={busy} className='tn-button tn-primary'>{busy ? 'Please wait…' : titles[mode]}</button>
         {message && <p role='status'>{message}</p>}
       </form>}
-      {mode === 'login' && google && <button type='button' className='tn-button tn-secondary mt-4 w-full' onClick={() => signIn('google', { callbackUrl: '/dashboard' })}>Sign in with Google</button>}
+      {mode === 'login' && google && <button type='button' disabled={busy} className='tn-button tn-secondary mt-4 w-full' onClick={async () => {
+        setBusy(true);
+        setMessage('');
+        try { await signIn('google', { callbackUrl: '/dashboard' }); }
+        catch { setMessage('Google sign-in is currently unavailable.'); }
+        finally { setBusy(false); }
+      }}>Continue with Google</button>}
       <div className='mt-6 flex flex-wrap gap-3 text-sm text-brand-700 underline'>
         <Link href='/account'>Sign in</Link>
         {registrationOpen && <Link href='/account?mode=register'>Register</Link>}

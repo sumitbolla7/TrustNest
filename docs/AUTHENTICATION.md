@@ -13,7 +13,7 @@ TrustNest uses NextAuth v4. The live [sign-in](https://trustnest-theta.vercel.ap
 
 ## Local accounts
 
-The provisioned local development server uses [http://localhost:3011/account](http://localhost:3011/account). After building, run `node scripts/start-local-market-demo.mjs` with the same loopback variables to restart it.
+After building, run `node scripts/start-local-market-demo.mjs` with the same loopback variables. It defaults to port 3011. Set `TRUSTNEST_DEMO_PORT=3000` to use [http://localhost:3000/account](http://localhost:3000/account).
 
 Run `node scripts/provision-local-accounts.mjs --confirm-local` with a loopback URI in `TRUSTNEST_DEMO_MONGODB_URI` and a dedicated `TRUSTNEST_DEMO_DATABASE`. Passwords are generated locally and kept in an ignored handover file. Restrict that file to your account using filesystem permissions. The script refuses to replace existing records. The provisioned user IDs are tenant@trustnest.test, owner@trustnest.test, provider@trustnest.test and admin@trustnest.test. The provider account exercises the service submission flow as a tenant. Production administrators require separate authorized provisioning on the verified dedicated database. Keep these four test identities on loopback.
 
