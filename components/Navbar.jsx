@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { ArrowUpRight, Menu, Plus, UserRound } from 'lucide-react';
 import NotificationMenu from './NotificationMenu';
+import GlobalSearch from './GlobalSearch';
 
 const rentals = [
   ['/properties', 'Rent a Home'],
@@ -64,6 +65,7 @@ export default function Navbar({ registrationOpen }) {
           </details>
         </div>
       </div>
+      {pathname !== '/search' && <div className='mx-auto max-w-7xl px-4 pb-3 sm:px-8'><GlobalSearch /></div>}
       <nav aria-label='More TrustNest services' className='border-t border-slate-100 bg-brand-50'>
         <div className='mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-1 px-4 py-2 sm:px-8'>
           {discovery.map(([href, label]) => <Link key={href} href={href} className='inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-brand-700'>{label}<ArrowUpRight size={12} aria-hidden /></Link>)}

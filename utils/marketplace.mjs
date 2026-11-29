@@ -63,7 +63,7 @@ export function listingFilters(params) {
     beds: amount('beds', 100), baths: amount('baths', 100),
     furnishing: choice('furnishing', furnishings), ber: choice('ber', berRatings), availableBy,
     shared: choice('shared', ['1']) === '1', student: choice('student', ['1']) === '1',
-    verified: choice('verified', ['1']) === '1', view: choice('view', ['grid', 'list']) ?? 'grid',
+    verified: choice('verified', ['1']) === '1', view: choice('view', ['grid', 'list', 'table']) ?? 'grid',
     amenities: [...new Set(amenities)], sort: choice('sort', Object.keys(sorts)) ?? 'newest', page, pageSize,
   };
 }

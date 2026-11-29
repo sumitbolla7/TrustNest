@@ -29,6 +29,11 @@ try {
   assert.match(await external.text(), /https:\/\/www\.daft\.ie\/homes-to-rent/);
   assert.equal((await fetch(url + '/discover/resources')).status, 200);
   assert.equal((await fetch(url + '/budget')).status, 200);
+  const resultsPage = await fetch(url + '/search?q=Galway&tab=properties&view=table');
+  assert.equal(resultsPage.status, 200);
+  assert.ok(/Properties(?:<!-- -->)? search results/.test(await resultsPage.text()), 'property search table renders');
+  assert.match(await (await fetch(url + '/search?q=Electric&tab=services')).text(), /Safe Electric/);
+  assert.match(await (await fetch(url + '/properties?view=table')).text(), /Rental properties/);
   const demo = await fetch(url + '/properties/demo');
   assert.equal(demo.status, 200);
   assert.match(await demo.text(), /Waterford/);

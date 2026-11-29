@@ -84,3 +84,4 @@
 ## Phase 12
 
 - Diagnosed the empty services directory as zero local service records and missing hosted database configuration. Added nationwide source cards, clear unfiltered defaults, keyword search and table view.
+- Added shared public search with category counts, native rental and approved service results, curated source results, recent-search suggestions and grid, list and table displays.
