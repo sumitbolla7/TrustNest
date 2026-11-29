@@ -73,3 +73,4 @@
 - Delivered source-backed discovery, owner onboarding with reviewer feedback, a moderated services directory, administrator county counts, rental comparison and affordability calculation.
 - Lint, 20 unit tests, optimized build, HTTP smoke, both isolated MongoDB suites and browser checks at six viewport widths passed. The production dependency audit passed. Three moderate development-tool advisories remain.
 - The [Phase 10 implementation record](docs/PHASE-10.md) lists remaining advanced workflows and provider prerequisites. No deployment or paid infrastructure change occurred.
+- Added account-scoped saved searches, a BER filter and a step-free access amenity. Saved searches use validated internal catalogue paths and are cleared on account deletion.

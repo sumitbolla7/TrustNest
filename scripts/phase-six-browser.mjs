@@ -186,6 +186,16 @@ try {
   await tenant.getByRole('button', { name: 'Calculate costs' }).click();
   await tenant.getByText('40.0%', { exact: true }).waitFor();
   assert.ok(await noOverflow(tenant));
+  await tenant.goto(base + '/properties?county=Dublin&ber=B2');
+  await tenant.getByLabel('Search name').fill('Fictional Dublin BER search');
+  await tenant.getByRole('button', { name: 'Save this search' }).click();
+  await tenant.getByText('Search saved.', { exact: true }).waitFor();
+  await tenant.goto(base + '/dashboard');
+  const savedSearch = tenant.getByRole('link', { name: 'Fictional Dublin BER search' });
+  await savedSearch.waitFor();
+  assert.equal(await savedSearch.getAttribute('href'), '/properties?ber=B2&county=Dublin');
+  await tenant.getByRole('button', { name: 'Remove search' }).click();
+  await savedSearch.waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
   console.log('Browser role workflows passed: password visibility, registration, listing approval, saved rental, conversation, notification and report.');
 } finally {

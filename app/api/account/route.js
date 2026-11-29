@@ -74,7 +74,7 @@ export async function POST(request) {
     }
     if (action === 'delete') {
       if (body.confirmation !== 'DELETE' || (user.passwordHash && !await verifyPassword(body.current, user.passwordHash))) return failure('Confirm account deletion and provide your current password where applicable.');
-      const result = await User.updateOne({ _id: user._id, ...(user.passwordHash ? { passwordHash: user.passwordHash } : {}) }, { $set: { suspended: true, deleted: true, username: 'Deleted account', email: String(user._id) + '@deleted.invalid', bookmarks: [], notificationsEnabled: false }, $unset: { passwordHash: 1, image: 1, resetLink: 1, verifyLink: 1 }, $inc: { sessionVersion: 1 } });
+      const result = await User.updateOne({ _id: user._id, ...(user.passwordHash ? { passwordHash: user.passwordHash } : {}) }, { $set: { suspended: true, deleted: true, username: 'Deleted account', email: String(user._id) + '@deleted.invalid', bookmarks: [], savedSearches: [], notificationsEnabled: false }, $unset: { passwordHash: 1, image: 1, resetLink: 1, verifyLink: 1 }, $inc: { sessionVersion: 1 } });
       if (!result.modifiedCount) return failure('Account changed. Try again.', 409);
       await Property.updateMany({ owner: user._id, is_demo: { $ne: true }, status: { $ne: 'removed' } }, { $set: { status: 'removed' } });
       return okay('Account deleted.');

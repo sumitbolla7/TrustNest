@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { rentalTypes } from '@/utils/ireland.mjs';
-import { counties, furnishings, marketplaceAmenities, sorts } from '@/utils/marketplace.mjs';
+import { berRatings, counties, furnishings, marketplaceAmenities, sorts } from '@/utils/marketplace.mjs';
 
 const control = 'tn-field';
 
@@ -43,6 +43,7 @@ export default function RentalFilters({ values = {}, compact = false, action = '
             {number('beds', 'Bedrooms', 100)}
             {number('baths', 'Bathrooms', 100)}
             {field('furnishing', 'Furnishing', furnishings)}
+            {field('ber', 'BER rating', berRatings)}
             <label className='text-sm font-semibold'>
               Available by
               <input name='availableBy' type='date' defaultValue={values.availableBy} className={control} />

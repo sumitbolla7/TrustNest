@@ -7,7 +7,8 @@ export const counties = [
   'Waterford', 'Westmeath', 'Wexford', 'Wicklow',
 ];
 export const furnishings = ['Furnished', 'Unfurnished', 'Part-furnished'];
-export const marketplaceAmenities = ['Parking', 'Garden', 'Balcony', 'Dishwasher', 'Elevator', 'High-Speed Internet', 'Full Kitchen', 'Washer & Dryer'];
+export const marketplaceAmenities = ['Parking', 'Garden', 'Balcony', 'Dishwasher', 'Elevator', 'High-Speed Internet', 'Full Kitchen', 'Washer & Dryer', 'Step-free access'];
+export const berRatings = ['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2','F','G','Exempt'];
 export const sorts = { newest: 'Newest first', oldest: 'Oldest first', rentAsc: 'Lowest monthly rent', rentDesc: 'Highest monthly rent' };
 export const normaliseTown = town => town.trim().normalize('NFC').toLocaleLowerCase('en-IE');
 
@@ -24,7 +25,7 @@ export function formatAvailability(value) {
 }
 
 export function listingFilters(params) {
-  const allowed = ['county', 'town', 'location', 'minRent', 'maxRent', 'propertyType', 'beds', 'baths', 'furnishing', 'availableBy', 'shared', 'student', 'amenity', 'sort', 'page', 'pageSize', 'verified', 'view'];
+  const allowed = ['county', 'town', 'location', 'minRent', 'maxRent', 'propertyType', 'beds', 'baths', 'furnishing', 'ber', 'availableBy', 'shared', 'student', 'amenity', 'sort', 'page', 'pageSize', 'verified', 'view'];
   const invalid = () => { throw new Error('Check your rental filters and try again'); };
   for (const key of params.keys()) {
     if (!allowed.includes(key) || (key !== 'amenity' && params.getAll(key).length > 1)) invalid();
@@ -60,7 +61,7 @@ export function listingFilters(params) {
     county: choice('county', counties), town: townText && normaliseTown(townText), location,
     minRent, maxRent, propertyType: choice('propertyType', [...rentalTypes, 'All']),
     beds: amount('beds', 100), baths: amount('baths', 100),
-    furnishing: choice('furnishing', furnishings), availableBy,
+    furnishing: choice('furnishing', furnishings), ber: choice('ber', berRatings), availableBy,
     shared: choice('shared', ['1']) === '1', student: choice('student', ['1']) === '1',
     verified: choice('verified', ['1']) === '1', view: choice('view', ['grid', 'list']) ?? 'grid',
     amenities: [...new Set(amenities)], sort: choice('sort', Object.keys(sorts)) ?? 'newest', page, pageSize,

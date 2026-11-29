@@ -6,7 +6,7 @@
 - [x] Apply the navy, blue and gold design system and publish original brand assets in the repository.
 - [x] Add commercial discovery, official resources, RTB reports, jobs and student guidance.
 - [x] Add owner application, moderation and an owner-only workspace.
-- [x] Add native rental comparison and a browser-only affordability estimate.
+- [x] Add native rental comparison, a browser-only affordability estimate, saved searches and BER filtering.
 - [x] Add moderated local service submission, county/category filtering and public directory.
 - [x] Add an administrator view of native listing counts, county distribution and outbound source configuration.
 - [ ] Validate cloud storage and hosted production after provider setup and release approval.
@@ -23,3 +23,5 @@ Remaining functionality includes authorized external property feeds, individual 
 Lint, 20 unit tests, optimized production build, HTTP smoke and both connected MongoDB suites passed. Connected checks covered reviewer notes, resubmission, permission to approve, preservation of an applicant's existing viewing, safe service URL rejection, county filtering and visibility after service approval. Account and listing records were isolated and fictional.
 
 Edge passed at 360, 390, 768, 1024, 1440 and 1920 px. It decoded the hero and gallery images, displayed the logo and owner fallback, verified the four-item comparison limit, and calculated a 40% rent-to-income example. All 80 WebPs returned HTTP 200. The production-only dependency audit reported zero advisories. The full audit reported three moderate development-tool advisories. See [GitHub Actions](https://github.com/sumitbolla7/TrustNest/actions) for hosted security checks.
+
+Saved search URLs are parsed with the catalogue allowlist, restricted to the native catalogue and stored in the current user document. The database update caps entries at ten and rejects a duplicate normalized path. The connected suite verified duplicate and external-URL rejection, cross-account isolation, removal, and matching and nonmatching BER filters. Edge verified saving from the catalogue and reopening and removing the search in the dashboard. Matching alerts are pending.

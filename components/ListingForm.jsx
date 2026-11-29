@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import PropertyImage from './PropertyImage';
 import { useRouter } from 'next/navigation';
-import { counties, furnishings, marketplaceAmenities } from '@/utils/marketplace.mjs';
+import { berRatings, counties, furnishings, marketplaceAmenities } from '@/utils/marketplace.mjs';
 import { rentalTypes, floorArea } from '@/utils/ireland.mjs';
 
 const input = 'tn-field';
@@ -79,7 +79,7 @@ export default function ListingForm({ rental = null }) {
         {field('Floor area (m²)','square_metres',rental && (floorArea(rental) || ''),{required:true,type:'number',min:1,max:100000,step:'0.01'})}
         {field('Available from','availability',rental?.availability,{type:'date'})}
         {select('Furnishing','furnishing',rental?.furnishing,furnishings)}
-        {select('BER','ber',rental?.ber,['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2','F','G','Exempt'])}
+        {select('BER','ber',rental?.ber,berRatings)}
         <label className='sm:col-span-2'>Rental conditions<textarea name='conditions' className={input} defaultValue={rental?.conditions} maxLength={1500} /></label>
         <fieldset className='flex flex-wrap gap-3 sm:col-span-2'><legend className='mb-2 font-semibold'>Amenities</legend>
           {[...new Set([...marketplaceAmenities, ...(rental?.amenities ?? [])])].map(option => <label key={option}><input name='amenities' value={option} type='checkbox' defaultChecked={rental?.amenities?.includes(option)} /> {option}</label>)}

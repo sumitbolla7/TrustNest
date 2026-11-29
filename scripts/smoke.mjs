@@ -55,6 +55,9 @@ try {
   assert.equal(detail.seller_info, undefined);
   assert.equal((await fetch(url + '/api/properties?county%5B%24ne%5D=Dublin')).status, 400);
   assert.equal((await fetch(url + '/api/properties?availableBy=2027-02-30')).status, 400);
+  assert.equal((await fetch(url + '/api/properties?ber=invalid')).status, 400);
+  const energy = await (await fetch(url + '/api/properties?ber=B2')).json();
+  assert.equal(energy.total, 0);
   assert.equal((await fetch(url + '/api/bookmarks')).status, 401);
   assert.equal((await fetch(url + '/api/bookmarks', { method: 'POST', headers: { origin: url } })).status, 401);
   assert.equal((await fetch(url + '/api/properties/' + id + '?edit=1')).status, 401);

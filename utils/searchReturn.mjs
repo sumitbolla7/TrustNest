@@ -11,3 +11,17 @@ export function searchReturn(value, fallback = '/properties') {
     return fallback;
   }
 }
+
+export function savedSearchHref(value) {
+  const path = searchReturn(value, null);
+  if (!path) return null;
+  const url = new URL(path, 'https://trustnest.invalid');
+  if (url.pathname !== '/properties') return null;
+  url.searchParams.delete('page');
+  url.searchParams.delete('pageSize');
+  for (const [key, input] of [...url.searchParams]) {
+    if (key !== 'amenity' && !input.trim()) url.searchParams.delete(key);
+  }
+  url.searchParams.sort();
+  return url.pathname + url.search;
+}

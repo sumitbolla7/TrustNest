@@ -5,6 +5,7 @@ import { getSessionUser } from '@/utils/getSessionUser';
 import { sameOrigin } from '@/utils/security.mjs';
 import { counties, validCalendarDate } from '@/utils/marketplace.mjs';
 import { businessWebsite, serviceCategories } from '@/config/services.mjs';
+import { savedSearchHref } from '@/utils/searchReturn.mjs';
 import { writeLimit } from '@/utils/writeLimit';
 import { reportReasons, viewingTransition } from '@/utils/workflow.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
@@ -42,6 +43,21 @@ export async function POST(request) {
     await connectDB();
     const limited = await writeLimit(userId, 'workspace', 35);
     if (limited) return limited;
+    if (action === 'search-save' || action === 'search-remove') {
+      if (!['tenant', 'landlord'].includes(role)) return problem('A customer account is required.', 403);
+      const href = savedSearchHref(body.href);
+      if (!href) return problem('Check the search filters.');
+      if (action === 'search-remove') {
+        await User.updateOne({ _id: userId }, { $pull: { savedSearches: { href } } });
+        return privateJson({ message: 'Search removed.' });
+      }
+      const name = cleanText(body.name, 60);
+      if (!name) return problem('Enter a search name.');
+      const result = await User.updateOne({
+        _id: userId, 'savedSearches.9': { $exists: false }, 'savedSearches.href': { $ne: href },
+      }, { $push: { savedSearches: { name, href } } }, { runValidators: true });
+      return result.modifiedCount ? privateJson({ message: 'Search saved.' }, 201) : problem('This search is already saved or you have reached the ten-search limit.', 409);
+    }
     if (action === 'service-submit') {
       if (!['tenant', 'landlord'].includes(role)) return problem('An applicant account is required.', 403);
       const name = cleanText(body.name, 100);

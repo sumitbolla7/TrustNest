@@ -2,6 +2,7 @@ import FilterDrawer from '@/components/FilterDrawer';
 import Link from 'next/link';
 import RentalFilters from '@/components/RentalFilters';
 import PropertyCard from '@/components/PropertyCard';
+import SavedSearchForm from '@/components/SavedSearchForm';
 import { listRentals } from '@/utils/catalogue';
 import { listingFilters } from '@/utils/marketplace.mjs';
 
@@ -46,6 +47,7 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
       {message ? <p role='alert' className='mt-8 rounded-xl border bg-white p-6'>{message}</p> : (
         <>
           <h2 className='mb-4 text-xl font-semibold'>{results.total} {results.total === 1 ? 'rental' : 'rentals'} found</h2>
+          {!sample && <SavedSearchForm href={from} />}
           {results.properties.length ? (
             <div className={filters.view === 'list' ? 'grid max-w-4xl gap-4' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'}>
               {results.properties.map(property => <PropertyCard key={property._id} property={property} sample={sample} from={from} list={filters.view === 'list'} />)}

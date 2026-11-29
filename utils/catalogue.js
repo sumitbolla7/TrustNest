@@ -47,7 +47,7 @@ function mongoFilter(filters, featured) {
     query['rates.monthly'] = { $gte: Math.max(1, filters.minRent ?? 1) };
     if (filters.maxRent !== undefined) query['rates.monthly'].$lte = filters.maxRent;
   }
-  for (const key of ['beds', 'baths', 'furnishing']) {
+  for (const key of ['beds', 'baths', 'furnishing', 'ber']) {
     if (filters[key] !== undefined) query[key] = filters[key];
   }
   if (filters.availableBy) query.availability = { $gte: '0001-01-01', $lte: filters.availableBy };
@@ -72,6 +72,7 @@ function matchDemo(listing, f, featured) {
     (f.minRent === undefined || rent >= f.minRent) && (f.maxRent === undefined || rent <= f.maxRent) &&
     (f.beds === undefined || f.beds === listing.beds) && (f.baths === undefined || f.baths === listing.baths) &&
     (!f.furnishing || f.furnishing === listing.furnishing) &&
+    (!f.ber || f.ber === listing.ber) &&
     (!f.availableBy || listing.availability <= f.availableBy) &&
     (!f.shared || listing.shared) && (!f.student || listing.student) &&
     (f.amenities ?? []).every(item => listing.amenities.includes(item)) &&

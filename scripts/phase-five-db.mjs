@@ -107,6 +107,10 @@ try {
   assert.equal(rental.deposit, 750);
   assert.equal(rental.location.street, undefined);
   assert.equal(rental.landlord.verified, false);
+  const berMatch = await api('/api/properties?ber=B1').then(res => res.json());
+  assert.ok(berMatch.properties.some(item => item._id === property));
+  const berMiss = await api('/api/properties?ber=B2').then(res => res.json());
+  assert.equal(berMiss.total, 0);
   assert.equal((await workspace(landlord, { action: 'verification', name: 'Fictional landlord', statement: 'I manage this fictional property for the academic test.' })).status, 201);
   const adminData = await api('/api/admin?search=landlord', { headers: { cookie: admin } }).then(res => res.json());
   assert.equal(adminData.users.length, 1);
@@ -179,6 +183,12 @@ try {
   assert.equal((await api('/api/bookmarks', { headers: { cookie: afterReset } })).status, 401);
   assert.equal((await account('tenant', 'new-owner@example.test')).status, 200);
   const applicant = await login('new-owner@example.test');
+  const savedSearch = { action: 'search-save', name: 'My Galway search', href: '/properties?county=Galway&ber=B2&page=3' };
+  assert.equal((await workspace(applicant, { ...savedSearch, href: '//example.test/' })).status, 400);
+  assert.equal((await workspace(applicant, savedSearch)).status, 201);
+  assert.equal((await workspace(applicant, { ...savedSearch, href: '/properties?ber=B2&county=Galway' })).status, 409);
+  assert.ok((await (await page('/dashboard', applicant)).text()).includes(savedSearch.name));
+  assert.ok(!(await (await page('/dashboard', activeLandlord)).text()).includes(savedSearch.name));
   assert.equal((await workspace(applicant, { action: 'verification', name: 'Fictional applicant', statement: 'Fictional authority declaration.' })).status, 201);
   const applicantRecord = await db.collection('users').findOne({ email: 'new-owner@example.test' });
   assert.equal((await workspace(applicant, { action: 'viewing', property, date, time: '16:30', message: '' })).status, 201);
@@ -204,6 +214,8 @@ try {
   const ownerPortal = await page('/owner', applicant);
   assert.equal(ownerPortal.status, 200);
   assert.ok(/Landlord(?:<!-- -->)? dashboard/.test(await ownerPortal.text()), 'approved account sees the landlord dashboard');
+  assert.equal((await workspace(applicant, { action: 'search-remove', href: savedSearch.href })).status, 200);
+  assert.ok(!(await (await page('/dashboard', applicant)).text()).includes(savedSearch.name));
   assert.equal((await workspace(applicant, { action: 'viewing-update', id: existingViewing, status: 'cancelled' })).status, 200);
   assert.equal((await workspace(activeLandlord, { action: 'listing-status', id: property, status: 'rented' })).status, 200);
   assert.equal((await api(path)).status, 404);

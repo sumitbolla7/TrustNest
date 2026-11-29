@@ -24,6 +24,10 @@ const UserSchema = new Schema(
     image: {
       type: String,
     },
+    savedSearches: [new Schema({
+      name: { type: String, required: true, maxlength: 60 },
+      href: { type: String, required: true, maxlength: 2000 },
+    }, { _id: false })],
     bookmarks: [
       {
         type: Schema.Types.ObjectId,

@@ -50,7 +50,7 @@ TrustNest uses a navy, royal-blue and champagne-gold identity with an original h
 - [Owner centre](OWNER-GUIDE.md) covers same-account applications, private listing management, moderation status, enquiries and notices. The existing Verification collection records owner declarations and decisions.
 - [Administrator guide](ADMIN-GUIDE.md) covers database-backed listing totals, county distribution, moderation queues, service approval and audit history.
 - [Data sources](DATA-SOURCES.md) documents commercial search links, official Irish sources, RTB reports, student and job guidance, and the provenance of local services.
-- Customer tools include a four-listing comparison and a browser-only affordability estimate. The new LocalService collection powers the moderated directory. The existing workspace and administrator endpoints handle service submissions and decisions.
+- Customer tools include a four-listing comparison, a browser-only affordability estimate, BER and accessibility filters, and up to ten named searches saved to the signed-in account. The LocalService collection powers the moderated directory. The existing workspace and administrator endpoints handle saved searches, service submissions and decisions.
 
 ```mermaid
 flowchart LR

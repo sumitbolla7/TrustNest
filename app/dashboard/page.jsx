@@ -10,6 +10,7 @@ import { Conversation, ThreadMessage, Viewing, Verification, ScamReport, Notific
 import { getSessionUser } from '@/utils/getSessionUser';
 import WorkspaceForm from '@/components/WorkspaceForm';
 import DeleteRental from '@/components/DeleteRental';
+import { savedSearchHref } from '@/utils/searchReturn.mjs';
 
 const field = 'mt-1 w-full rounded border border-slate-300 p-2';
 const link = 'text-brand-700 font-semibold underline';
@@ -29,7 +30,7 @@ export default async function Dashboard() {
   const landlord = role === 'landlord';
   const scope = landlord ? { $or: [{ landlord: id }, { tenant: id }] } : { tenant: id };
   const [account, listings, totals, conversations, viewings, verification, reports, notices, unread, unreadMessages, savedCount] = await Promise.all([
-    User.findById(id).select('username notificationsEnabled').lean(),
+    User.findById(id).select('username notificationsEnabled savedSearches').lean(),
     landlord ? Property.find({ owner: id }).select('name status updatedAt').sort({ updatedAt: -1 }).limit(50).lean() : [],
     landlord ? Property.aggregate([{ $match: { owner: new mongoose.Types.ObjectId(id) } }, { $group: { _id: { $ifNull: ['$status', 'active'] }, total: { $sum: 1 } } }]) : [],
     Conversation.find(scope).sort({ updatedAt: -1 }).limit(50).lean(),
@@ -57,6 +58,16 @@ export default async function Dashboard() {
         {!landlord && <Link className={link} href='/owner'>Become a property owner</Link>}
       </div>
       <div className='grid gap-5 lg:grid-cols-2'>
+        <Panel id='searches' title='Saved searches'>
+          {!account?.savedSearches?.length && <p>Save a search from the <Link className={link} href='/properties'>rental catalogue</Link>.</p>}
+          <ul className='divide-y'>{account?.savedSearches?.map(search => {
+            const href = savedSearchHref(search.href);
+            return href && <li key={href} className='flex flex-wrap items-center justify-between gap-2 py-2'>
+              <Link className={link + ' break-words'} href={href}>{search.name}</Link>
+              <WorkspaceForm action='search-remove' data={{ href }} label='Remove search' />
+            </li>;
+          })}</ul>
+        </Panel>
         {landlord && <>
           <Panel id='listings' title='My properties'>
             <p>{totals.reduce((sum, row) => sum + row.total, 0)} total · {counts.active ?? 0} active · {counts.pending ?? 0} pending · {(counts.rented ?? 0) + (counts.removed ?? 0)} unavailable</p>
