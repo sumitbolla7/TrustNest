@@ -85,3 +85,8 @@
 
 - Diagnosed the empty services directory as zero local service records and missing hosted database configuration. Added nationwide source cards, clear unfiltered defaults, keyword search and table view.
 - Added shared public search with category counts, native rental and approved service results, curated source results, recent-search suggestions and grid, list and table displays.
+- Verified the owner enquiry board, role and transition checks, participant note exclusion and administrator operations data.
+
+## Phase 13
+
+- Added deterministic rental intent, explained recommendations for recent listings and neighbourhood references covering 26 counties and three towns. Existing protected access and public-market data isolation passed loopback checks.

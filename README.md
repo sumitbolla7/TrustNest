@@ -72,6 +72,12 @@ Tenants can submit a short application on eligible native listings. Participants
 
 See the [Irish market research](docs/MARKET-RESEARCH.md), [authentication configuration and roles](docs/AUTHENTICATION.md) and [Phase 11 implementation and limits](docs/PHASE-11.md).
 
+## Phase 12–13 discovery and CRM
+
+Search TrustNest across rental listings, services, locations, official resources and job sources. Structured search phrases can set property type, bedrooms, location and monthly budget. Use [recommendations](app/recommendations/page.jsx) to rank recent rentals by the attributes they actually match, or browse county and town pages for official location resources.
+
+The owner enquiry workflow supports board, table and list views, stage history and private follow-up notes. Administrator operations shows database-backed stage totals for a selected period. [CRM architecture](docs/CRM-ARCHITECTURE.md) · [Feature inventory](docs/FEATURE-INVENTORY.md) · [Phase 13 handover](docs/PHASE-13.md)
+
 ## Features
 
 | Status | Features |

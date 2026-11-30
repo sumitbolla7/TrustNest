@@ -8,6 +8,8 @@ import { literalSearch } from '@/utils/security.mjs';
 import { rentalPrice } from '@/utils/ireland.mjs';
 import { businessWebsite } from '@/config/services.mjs';
 import GlobalSearch from '@/components/GlobalSearch';
+import { searchIntent } from '@/utils/intentSearch.mjs';
+import { places } from '@/config/locations.mjs';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Search TrustNest', robots: { index: false, follow: true } };
@@ -25,10 +27,14 @@ const toRental = item => ({
   description: [item.location.city, item.location.county, rentalPrice(item.rates)].filter(Boolean).join(' · '),
 });
 
-async function businesses(term, offset, size) {
+async function businesses(term, offset, size, category, county) {
   if (!process.env.MONGODB_URI) return { total: 0, rows: [] };
   await connectDB();
-  const query = { status: 'approved', ...(publicMarket() ? { marketApproved: true } : {}), $or: ['name', 'description', 'category', 'county'].map(key => ({ [key]: term })) };
+  const query = {
+    status: 'approved',
+    ...(publicMarket() ? { marketApproved: true } : {}),
+    ...(category ? { category, ...(county ? { county } : {}) } : { $or: ['name', 'description', 'category', 'county'].map(key => ({ [key]: term })) }),
+  };
   const [total, results] = await Promise.all([
     LocalService.countDocuments(query).maxTimeMS(3000),
     LocalService.find(query).select('name county category website description').sort({ name: 1, _id: 1 }).skip(offset).limit(size).lean().maxTimeMS(3000),
@@ -54,17 +60,18 @@ export default async function SearchPage({ searchParams }) {
   const size = tab === 'all' ? 4 : 12;
   const offset = (page - 1) * size;
   const term = literalSearch(q);
+  const intent = searchIntent(q);
   const localMatches = rows => rows.filter(item => term.test([item.title, item.source, item.description].join(' ')));
   const all = {};
   let unavailable = false;
   if (q) {
-    const directoryMatches = localMatches(sourceRows(trades));
-    const jobMatches = localMatches(sourceRows(discovery.jobs.entries));
-    const resourceMatches = localMatches([...sourceRows([...discovery.resources.entries, ...discovery.insights.entries, ...discovery.students.entries, ...discovery.external.entries]), ...guides]);
-    const filters = { location: q, page, pageSize: size, sort };
+    const directoryMatches = intent.service ? sourceRows(trades).filter(item => item.source === 'Commercial marketplace' || item.source === 'Commercial directory' || literalSearch(intent.service === 'Gas installation' ? 'gas' : intent.service).test(item.source)) : localMatches(sourceRows(trades));
+    const jobMatches = intent.jobs ? sourceRows(discovery.jobs.entries) : localMatches(sourceRows(discovery.jobs.entries));
+    const resourceMatches = localMatches([...sourceRows([...discovery.resources.entries, ...discovery.insights.entries, ...discovery.students.entries, ...discovery.external.entries]), ...guides, ...places.map(place => ({ title: place.title, source: 'Location', href: '/locations/' + place.slug, description: 'Browse rentals and official local resources.' }))]);
+    const filters = { ...intent.filters, location: intent.service || intent.jobs ? q : intent.keyword, page, pageSize: size, sort };
     const results = await Promise.allSettled([
       listRentals(filters), listRentals({ ...filters, propertyType: 'Private Room' }),
-      businesses(term, Math.max(0, offset - directoryMatches.length), size),
+      businesses(term, Math.max(0, offset - directoryMatches.length), size, intent.service, intent.filters.county),
     ]);
     unavailable = results.some(result => result.status === 'rejected');
     const rentalGroup = index => results[index].status === 'fulfilled' ? { total: results[index].value.total, rows: results[index].value.properties.map(toRental) } : { total: null, rows: [] };
@@ -79,6 +86,8 @@ export default async function SearchPage({ searchParams }) {
   return <section className='mx-auto max-w-7xl px-4 py-10 sm:px-8'>
     <h1 className='mb-5 text-4xl font-bold text-brand-800'>Search TrustNest</h1>
     <GlobalSearch initial={q} tab={tab === 'all' ? undefined : tab} />
+    {intent.terms.length > 0 && <p className='mt-3 text-sm text-slate-600'>Recognised search filters: {intent.terms.join(' · ')}</p>}
+    {intent.unsupported && <p className='mt-1 text-sm text-slate-600'>Proximity and bills included are unavailable as filters. Check those details in each listing.</p>}
     <nav className='my-5 flex flex-wrap gap-2' aria-label='Search categories'>
       {Object.entries({ all: 'All', ...sections }).map(([key, label]) => <Link href={hrefFor({ tab: key })} aria-current={tab === key ? 'page' : undefined} key={key} className={'tn-button ' + (tab === key ? 'tn-primary' : 'tn-secondary')}>{label}{all[key]?.total != null ? ' (' + all[key].total + ')' : ''}</Link>)}
     </nav>

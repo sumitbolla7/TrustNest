@@ -35,6 +35,8 @@ async function RentalSection({ featured, verified, title }) {
 
 const categories = [['Apartment', 'Apartments'], ['House', 'Houses'], ['Studio', 'Studios'], ['Shared Accommodation', 'Shared accommodation']];
 const guides = [
+  ['/recommendations', 'Recommended rentals', 'Find recent listings that match your preferences.'],
+  ['/locations', 'Explore neighbourhoods', 'Browse counties and towns, with official transport and local services.'],
   ['/compare', 'Compare rentals', 'Review rent, amenities and availability side by side.'],
   ['/discover/insights', 'Rental market insights', 'Read the latest available reports at the original source.'],
   ['/discover/jobs', 'Find jobs', 'Explore Irish employment portals and original application links.'],
@@ -66,7 +68,7 @@ export default function HomePage() {
           <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>{['Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford'].map(county => {
             const photo = photoByPath.get('/images/locations/' + county.toLowerCase() + '.webp');
             return <figure key={county} className='tn-panel overflow-hidden'>
-              <Link href={'/properties?county=' + county} className='block'>
+              <Link href={'/locations/' + county.toLowerCase()} className='block'>
                 <span className='relative block aspect-[5/3] bg-brand-50'><PropertyImage src={photo?.path} alt={photo?.alt ?? ''} fill sizes='(min-width: 1024px) 17vw, 50vw' className='object-cover' /></span>
                 <span className='block px-3 pt-3 font-semibold text-brand-700'>{county}</span>
               </Link>

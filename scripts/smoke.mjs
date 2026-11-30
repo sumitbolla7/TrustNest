@@ -34,6 +34,9 @@ try {
   assert.ok(/Properties(?:<!-- -->)? search results/.test(await resultsPage.text()), 'property search table renders');
   assert.match(await (await fetch(url + '/search?q=Electric&tab=services')).text(), /Safe Electric/);
   assert.match(await (await fetch(url + '/properties?view=table')).text(), /Rental properties/);
+  assert.match(await (await fetch(url + '/search?q=two+bedroom+apartment+in+Dublin+under+1800+euro')).text(), /Recognised search filters/);
+  assert.match(await (await fetch(url + '/locations/athlone')).text(), /transportforireland\.ie\/plan-a-journey/);
+  assert.match(await (await fetch(url + '/recommendations?county=Galway')).text(), /Matches your preferred county/);
   const demo = await fetch(url + '/properties/demo');
   assert.equal(demo.status, 200);
   assert.match(await demo.text(), /Waterford/);
