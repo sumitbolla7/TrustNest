@@ -5,6 +5,7 @@
 - Observed zero native rentals in the production API and identified the Vercel MongoDB variable mismatch. The dedicated production database and its counts remain unverified.
 - Added official provider discovery and separate administrator-reviewed external references, with freshness checks and source attribution. No genuine individual adverts or photographs were imported.
 - Passed local build, HTTP smoke and isolated MongoDB integration covering permissions, duplicate staging, publication and archiving. The NCI directory returned HTTP 403 to the automated link check. See [Phase 14 evidence](docs/PHASE-14.md).
+- Verified the protected Vercel preview. GitHub application, static analysis, secret scanning and production audit passed for the implementation commit. Three moderate development dependency findings still fail the full audit.
 
 ## Phase 0 — Repository baseline
 
