@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { discovery, rentIndex } from '@/config/discovery.mjs';
+import RentalSourceCards from '@/components/RentalSourceCards';
+import ExternalRentalResults from '@/components/ExternalRentalResults';
+
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return Object.keys(discovery).map(section => ({ section }));
@@ -14,6 +18,8 @@ export default async function DiscoveryPage({ params }) {
   return <section className='mx-auto max-w-7xl px-4 py-12 sm:px-8'>
     <h1 className='text-4xl font-bold tracking-tight text-brand-800'>{title}</h1>
     <p className='mt-3 max-w-2xl text-slate-600'>{summary}</p>
+    {section === 'students' && <><ExternalRentalResults filters={{ student: true }} /><RentalSourceCards filters={{ student: true }} /></>}
+    {section === 'external' && <ExternalRentalResults filters={{ sort: 'newest' }} />}
     {section === 'insights' && <section className='tn-panel mt-6 p-6'>
       <h2 className='text-2xl font-bold'>New registered tenancies · {rentIndex.period}</h2>
       <p className='mt-2 text-slate-600'>Standardised monthly rents from the RTB/ESRI report published in {rentIndex.published}. These figures measure registered tenancies. Advertised asking rents are a separate measure.</p>

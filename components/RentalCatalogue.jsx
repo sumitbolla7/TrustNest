@@ -4,6 +4,8 @@ import RentalFilters from '@/components/RentalFilters';
 import PropertyCard from '@/components/PropertyCard';
 import SavedSearchForm from '@/components/SavedSearchForm';
 import PropertyTable from '@/components/PropertyTable';
+import RentalSourceCards from '@/components/RentalSourceCards';
+import ExternalRentalResults from '@/components/ExternalRentalResults';
 import { listRentals } from '@/utils/catalogue';
 import { listingFilters } from '@/utils/marketplace.mjs';
 import { publicMarket } from '@/config/marketMode.mjs';
@@ -54,7 +56,7 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
             <div className={filters.view === 'list' ? 'grid max-w-4xl gap-4' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'}>
               {results.properties.map(property => <PropertyCard key={property._id} property={property} sample={sample} from={from} list={filters.view === 'list'} />)}
             </div>
-          ) : <p className='rounded-xl border bg-white p-6'>No rentals match this search. Try changing your filters or <Link href='/discover/external' className='text-brand-700 underline'>browse external providers</Link>.</p>}
+          ) : <p className='rounded-xl border bg-white p-4'>No matching TrustNest listings. <Link href={action} className='text-brand-700 underline'>Reset filters</Link>.</p>}
           {((filters.page > 1) || results.total > filters.pageSize) && (
             <nav aria-label='Rental pages' className='mt-8 flex flex-wrap items-center gap-4'>
               {filters.page > 1 && <Link href={linkFor(filters.page - 1)} className='rounded-lg border px-4 py-2'>Previous</Link>}
@@ -64,6 +66,7 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
           )}
         </>
       )}
+      {!sample && <><ExternalRentalResults filters={filters} /><RentalSourceCards filters={filters} /></>}
         </div>
       </div>
     </section>

@@ -1,5 +1,7 @@
 # TrustNest photo credits
 
+Phase 14 imported zero third-party listing photographs. External advert cards show text and the verified original link when an authorized reference is published. This catalogue credits the existing illustrative photographs.
+
 These photographs are illustrative and are not rental advertisements. Exterior and room photos depict independent places. Each credited WebP retains the applicable source licence. This photo catalogue is also available at `/photo-credits`.
 
 | Local filename | Original image title | Photographer or creator | Original source | Licence | Modifications | Attribution requirements |

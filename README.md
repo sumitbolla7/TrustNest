@@ -9,6 +9,7 @@ TrustNest is a community platform in development for people in Ireland. The curr
 ## Contents
 
 - [Development progress](#development-progress)
+- [Phase 14 rental data](#phase-14-rental-data)
 - [Phase 10 marketplace expansion](#phase-10-marketplace-expansion)
 - [Phase 11 public marketplace](#phase-11-public-marketplace)
 - [Features](#features)
@@ -43,6 +44,14 @@ TrustNest addresses the difficulty of comparing Irish rentals while keeping cont
 | 7 | Licensed Irish photographs, expanded demo fixtures and local security validation complete. Protected hosting and live providers remain pending. |
 
 See [Phase 6 evidence](docs/PHASE-6.md), [Phase 7 evidence](docs/PHASE-7.md) and the [Vercel and Atlas deployment guide](docs/DEPLOYMENT.md).
+
+## Phase 14 rental data
+
+Rental discovery uses official provider links for homes, rooms and students. The administrator can stage and publish permission-reviewed references to individual ads. These references use the separate `externalrentals` collection, retain the exact advertisement URL and original rent period, and expire from public results when stale. TrustNest owner submissions continue through native moderation.
+
+No third-party ads, booking links or photographs were imported in this phase. The live catalogue returned zero native rentals because its required `MONGODB_URI` was absent from Vercel production. The dedicated database needs verification before release.
+
+See [Phase 14 validation](docs/PHASE-14.md), [source permissions](docs/PROPERTY-SOURCES.md), [the import guide](docs/DATA-IMPORT-GUIDE.md), [integration and security controls](docs/PROPERTY-DATA-INTEGRATION.md), and [image credits](IMAGE_CREDITS.md).
 
 ## Phase 10 marketplace expansion
 

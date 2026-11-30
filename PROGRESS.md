@@ -1,5 +1,11 @@
 # TrustNest progress
 
+## Phase 14
+
+- Observed zero native rentals in the production API and identified the Vercel MongoDB variable mismatch. The dedicated production database and its counts remain unverified.
+- Added official provider discovery and separate administrator-reviewed external references, with freshness checks and source attribution. No genuine individual adverts or photographs were imported.
+- Passed local build, HTTP smoke and isolated MongoDB integration covering permissions, duplicate staging, publication and archiving. The NCI directory returned HTTP 403 to the automated link check. See [Phase 14 evidence](docs/PHASE-14.md).
+
 ## Phase 0 — Repository baseline
 
 - Confirmed the local branch is `main` and the configured origin is `https://github.com/sumitbolla7/TrustNest.git`. Initial remote inspection returned no refs.

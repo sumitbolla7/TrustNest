@@ -47,7 +47,7 @@ const resources = [
 ];
 
 export const discovery = {
-  external: { title: 'Explore external listings', summary: 'Browse rentals on the original providers. TrustNest does not import their listings or photographs.', entries: externalSources },
+  external: { title: 'Explore external listings', summary: 'Open reviewed listing links and browse source websites for current rentals.', entries: externalSources },
   resources: { title: 'Irish resources', summary: 'Go directly to the organisation responsible for each resource.', entries: resources },
   insights: { title: 'Rental market insights', summary: 'Compare published registered tenancy rents and follow the source for its methods and reporting periods.', entries: [['RTB/ESRI Rent Index', 'https://rtb.ie/data-insights/rtb-research-reports/rtb-esri-rent-index/', 'Housing regulator', 'Find the latest release and the separate new and existing tenancy datasets.'], resources[1]] },
   jobs: { title: 'Irish jobs directory', summary: 'Search and apply on the original recruitment site.', entries: [resources[8], ['IrishJobs', 'https://www.irishjobs.ie/', 'Commercial job board', 'Search jobs on IrishJobs.', false], ['Jobs.ie', 'https://www.jobs.ie/', 'Commercial job board', 'Search jobs on Jobs.ie.', false], ['Department of Transport careers', 'https://www.gov.ie/en/department-of-transport/organisation-information/careers-with-the-department-of-transport/', 'Government employer', 'Find recruitment information and links to public-sector vacancies.']] },

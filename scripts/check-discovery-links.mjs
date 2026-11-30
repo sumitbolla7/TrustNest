@@ -1,7 +1,9 @@
 import { discovery, rentalSafetySources, rentIndex } from '../config/discovery.mjs';
 import { locationSources } from '../config/locations.mjs';
+import { rentalDirectories } from '../config/rentalSources.mjs';
 
 const configured = new Map(Object.values(discovery).flatMap(section => section.entries.map(([name, url]) => [url, name])));
+for (const [provider, label, url] of rentalDirectories) configured.set(url, provider + ' — ' + label);
 for (const [name, url] of rentalSafetySources) configured.set(url, name);
 for (const [name, url] of locationSources) if (!configured.has(url)) configured.set(url, name);
 configured.set(rentIndex.url, 'RTB quarterly report');
@@ -9,6 +11,7 @@ const hosts = new Set(['www.daft.ie', 'www.rent.ie', 'www.myhome.ie', 'rtb.ie', 
 hosts.add('www.comreg.ie');
 hosts.add('www.cru.ie');
 hosts.add('www.librariesireland.ie');
+for (const host of ['occu.ie', 'www.nicheliving.com', 'hookemacdonald.ie', 'www.tcd.ie']) hosts.add(host);
 
 await Promise.all([...configured].map(async ([href, label]) => {
   const url = new URL(href);

@@ -7,6 +7,7 @@ import Hero from '@/components/Hero';
 import PropertyCard from '@/components/PropertyCard';
 import RentalSafety from '@/components/RentalSafety';
 import { listRentals } from '@/utils/catalogue';
+import ExternalRentalResults from '@/components/ExternalRentalResults';
 import { credentialsConfigured, publicMarket, registrationOpen } from '@/config/marketMode.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -78,6 +79,7 @@ export default function HomePage() {
         </section>
         <RentalSection featured title='Featured rentals' />
         <RentalSection title='Recently added rentals' />
+        <ExternalRentalResults filters={{ sort: 'newest' }} featured />
         <div className='grid gap-6 rounded-3xl border border-brand-200 bg-brand-50 p-5 sm:p-7'>
           <p className='flex items-center gap-2 text-sm font-semibold text-brand-700'><ShieldCheck size={18} /> Platform verification</p>
           <RentalSection verified title='Rentals from TrustNest-reviewed landlords' />

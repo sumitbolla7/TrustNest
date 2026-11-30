@@ -15,7 +15,9 @@
     "seed:account": "node scripts/bootstrap-account.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
     "check:env": "node scripts/check-env.mjs",
-    "scan:secrets": "node scripts/scan-secrets.mjs"
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "data:validate": "node scripts/validate-external-rentals.mjs",
+    "data:links:check": "node scripts/check-discovery-links.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
