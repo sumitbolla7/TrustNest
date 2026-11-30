@@ -34,6 +34,7 @@ export default function AdminConsole({ publishingPublicly }) {
   );
   return <DashboardShell title='Administration' links={[['#overview','Platform overview'],['#moderation','Moderation queues'],['#sources','External sources']]}><section id='overview'>
     <h1 className='mb-5 text-3xl font-bold text-brand-800'>Administrator dashboard</h1>
+    <Link href='/dashboard/admin/operations' className='tn-button tn-secondary mb-4'>Operations and stage totals</Link>
     <div id='moderation' className='mb-4 flex flex-wrap gap-2' aria-label='Moderation queues'>
       {Object.entries(adminSections).map(([key, {label}]) => <button key={key} type='button' aria-pressed={section === key} className={'tn-button ' + (section === key ? 'tn-primary' : 'tn-secondary')} onClick={() => { if (section === key) return; setSection(key); setPage(1); setStatus(''); setSearch(''); setState(null); }}>{label}</button>)}
     </div>

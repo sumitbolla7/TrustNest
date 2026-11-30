@@ -7,6 +7,7 @@ import { sameOrigin } from '@/utils/security.mjs';
 import { counties, validCalendarDate } from '@/utils/marketplace.mjs';
 import { businessWebsite, serviceCategories } from '@/config/services.mjs';
 import { savedSearchHref } from '@/utils/searchReturn.mjs';
+import { enquiryTransitions, validEnquiryStage } from '@/utils/crm.mjs';
 import { writeLimit } from '@/utils/writeLimit';
 import { reportReasons, viewingTransition } from '@/utils/workflow.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
@@ -21,7 +22,7 @@ export async function GET(request) {
   if (!validId(id)) return problem('Invalid conversation.');
   try {
     const membership = { $or: [{ tenant: session.userId }, { landlord: session.userId }] };
-    const conversation = await Conversation.findOne({ _id: id, ...membership }).lean();
+    const conversation = await Conversation.findOne({ _id: id, ...membership }).select('property tenant landlord status enquiryStage createdAt updatedAt').lean();
     if (!conversation) return problem('Conversation not found.', 404);
     const messages = await ThreadMessage.find({ conversation: id }).sort({ createdAt: -1, _id: -1 }).limit(100).lean();
     return privateJson({ conversation, messages: messages.reverse() });
@@ -44,6 +45,30 @@ export async function POST(request) {
     await connectDB();
     const limited = await writeLimit(userId, 'workspace', 35);
     if (limited) return limited;
+    if (action === 'enquiry-stage') {
+      if (role !== 'landlord') return problem('Landlord access required.', 403);
+      const { id, from, stage, followUp, priority } = body;
+      const note = cleanText(body.note ?? '', 400);
+      if (!validId(id) || !validEnquiryStage(from) || !validEnquiryStage(stage) ||
+          (stage !== from && !enquiryTransitions(from).includes(stage)) ||
+          typeof followUp !== 'string' || (followUp && !validCalendarDate(followUp)) ||
+          !['normal', 'high'].includes(priority) || note === null) return problem('Check the stage and follow-up details.');
+      const ownerQuery = { _id: id, landlord: userId, enquiryStage: from === 'new' ? { $in: ['new', null] } : from };
+      const record = await Conversation.findOne(ownerQuery).select('tenant landlord property').lean();
+      if (!record) return problem('Enquiry changed or is unavailable.', 404);
+      const related = { tenant: record.tenant, landlord: record.landlord, property: record.property };
+      if (stage !== from && ['viewing-requested', 'viewing-scheduled'].includes(stage) &&
+          !await Viewing.exists({ ...related, status: stage === 'viewing-scheduled' ? 'accepted' : 'pending' })) {
+        return problem('This stage requires a corresponding viewing request.', 409);
+      }
+      if (stage !== from && stage === 'application-received' &&
+          !await RentalApplication.exists({ ...related, status: { $in: ['pending', 'reviewed'] } })) return problem('This stage requires a submitted application.', 409);
+      const updated = await Conversation.updateOne(ownerQuery, {
+        $set: { enquiryStage: stage, followUp, priority },
+        $push: { stageHistory: { $each: [{ from, to: stage, at: new Date(), ...(note ? { note } : {}) }], $slice: -30 } },
+      }, { runValidators: true });
+      return updated.modifiedCount ? privateJson({ message: 'Enquiry pipeline updated.' }) : problem('Enquiry changed. Reload and try again.', 409);
+    }
     if (action === 'search-save' || action === 'search-remove') {
       if (!['tenant', 'landlord'].includes(role)) return problem('A customer account is required.', 403);
       const href = savedSearchHref(body.href);

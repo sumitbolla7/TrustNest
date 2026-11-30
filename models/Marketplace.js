@@ -1,4 +1,5 @@
 import { Schema, model, models } from 'mongoose';
+import { enquiryStages } from '../utils/crm.mjs';
 
 const id = { type: Schema.Types.ObjectId, required: true };
 const timestamps = { timestamps: true };
@@ -8,8 +9,16 @@ const define = (name, fields, indexes = []) => {
   return models[name] || model(name, schema);
 };
 const status = (values, initial) => ({ type: String, enum: values, default: initial, required: true });
-export const Conversation = define('Conversation', { property: id, tenant: id, landlord: id, status: status(['open', 'answered', 'closed'], 'open') }, [
+const stageEvent = new Schema({ from: String, to: String, at: Date, note: { type: String, maxlength: 400 } }, { _id: false });
+export const Conversation = define('Conversation', {
+  property: id, tenant: id, landlord: id, status: status(['open', 'answered', 'closed'], 'open'),
+  enquiryStage: status(Object.keys(enquiryStages), 'new'),
+  followUp: String,
+  priority: { type: String, enum: ['normal', 'high'], default: 'normal' },
+  stageHistory: [stageEvent],
+}, [
   [{ property: 1, tenant: 1, landlord: 1 }, { unique: true }], [{ tenant: 1, updatedAt: -1 }], [{ landlord: 1, updatedAt: -1 }],
+  [{ landlord: 1, enquiryStage: 1, updatedAt: -1 }],
 ]);
 export const ThreadMessage = define('ThreadMessage', { conversation: id, sender: id, recipient: id, body: { type: String, required: true, maxlength: 4000 }, readAt: Date }, [[{ conversation: 1, createdAt: -1 }], [{ recipient: 1, readAt: 1 }]]);
 export const Viewing = define('Viewing', { property: id, tenant: id, landlord: id, date: String, time: String, message: String, status: status(['pending', 'accepted', 'declined', 'cancelled', 'completed'], 'pending') }, [[{ tenant: 1, createdAt: -1 }], [{ landlord: 1, createdAt: -1 }]]);

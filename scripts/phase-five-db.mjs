@@ -137,6 +137,27 @@ try {
   assert.equal((await workspace(tenant, { ...review, status: 'withdrawn' })).status, 200);
   assert.equal(enquiry.status, 201);
   const { conversation } = await enquiry.json();
+  const pipeline = { action: 'enquiry-stage', id: conversation, from: 'new', stage: 'contacted', followUp: '', priority: 'high', note: 'Private fictional owner note' };
+  assert.equal((await workspace(tenant, pipeline)).status, 403);
+  assert.equal((await workspace(admin, pipeline)).status, 403);
+  assert.equal((await workspace(landlord, { ...pipeline, stage: 'accepted' })).status, 400);
+  assert.equal((await workspace(landlord, { ...pipeline, stage: 'viewing-requested' })).status, 409);
+  assert.equal((await workspace(landlord, pipeline)).status, 200);
+  assert.equal((await workspace(landlord, pipeline)).status, 404);
+  assert.match(await (await page('/owner/pipeline?view=table', landlord)).text(), /Owner enquiry records/);
+  assert.ok((await (await page('/owner/pipeline', landlord)).text()).includes(pipeline.note));
+  const participantThread = await api('/api/workspace?conversation=' + conversation, { headers: { cookie: tenant } }).then(res => res.json());
+  assert.equal(participantThread.conversation.enquiryStage, 'contacted');
+  assert.equal(participantThread.conversation.stageHistory, undefined);
+  const deniedOperations = await page('/dashboard/admin/operations', tenant);
+  if (deniedOperations.status === 307) {
+    assert.match(deniedOperations.headers.get('location') ?? '', /\/unauthorized/);
+  } else {
+    const body = await deniedOperations.text();
+    assert.match(body, /NEXT_REDIRECT[^<]*\/unauthorized/);
+    assert.doesNotMatch(body, /Records created in the selected UTC date range/);
+  }
+  assert.match(await (await page('/dashboard/admin/operations?range=week', admin)).text(), /Marketplace operations/);
   assert.equal((await api('/api/workspace?conversation=' + conversation, { headers: { cookie: admin } })).status, 404);
   assert.equal((await workspace(landlord, { action: 'message', id: conversation, message: 'Yes, please request a time.' })).status, 201);
   assert.equal((await api('/api/workspace?conversation=' + conversation, { headers: { cookie: tenant } }).then(res => res.json())).messages.length, 2);
@@ -147,6 +168,7 @@ try {
   assert.equal((await workspace(tenant, { action: 'viewing', property, date, time: '13:30', message: '' })).status, 201);
   const viewing = await db.collection('viewings').findOne();
   assert.equal((await workspace(landlord, { action: 'viewing-update', id: String(viewing._id), status: 'accepted' })).status, 200);
+  assert.equal((await workspace(landlord, { ...pipeline, from: 'contacted', stage: 'viewing-scheduled', followUp: date })).status, 200);
   assert.equal((await workspace(tenant, { action: 'viewing-update', id: String(viewing._id), status: 'cancelled' })).status, 200);
   const report = { action: 'report', property, reason: 'Other suspicious activity', description: 'Synthetic moderation report' };
   assert.equal((await workspace(tenant, report)).status, 201);

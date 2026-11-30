@@ -12,6 +12,7 @@ import { getSessionUser } from '@/utils/getSessionUser';
 import WorkspaceForm from '@/components/WorkspaceForm';
 import DeleteRental from '@/components/DeleteRental';
 import { savedSearchHref } from '@/utils/searchReturn.mjs';
+import { enquiryStage, enquiryStages } from '@/utils/crm.mjs';
 
 const field = 'mt-1 w-full rounded border border-slate-300 p-2';
 const link = 'text-brand-700 font-semibold underline';
@@ -57,6 +58,7 @@ export default async function Dashboard() {
         <Link className={link} href='/properties/saved'>Saved rentals ({savedCount})</Link>
         <Link className={link} href='/messages'>Previous messages</Link>
         {landlord && <Link className={link} href='/properties/add'>Create a listing</Link>}
+        {landlord && <Link className={link} href='/owner/pipeline'>Enquiry pipeline</Link>}
         {!landlord && <Link className={link} href='/owner'>Become a property owner</Link>}
       </div>
       <div className='grid gap-5 lg:grid-cols-2'>
@@ -101,7 +103,7 @@ export default async function Dashboard() {
         </>}
         <Panel id='messages' title='Enquiries and messages'>
           {!conversations.length && <p>No conversations yet.</p>}
-          <ul className='space-y-3'>{conversations.map(item => <li key={String(item._id)}><Link href={'/dashboard/conversations/' + item._id} className={link}>{rentalNames[String(item.property)] ?? 'Unavailable rental'}</Link> · {item.status}{unreadByThread[String(item._id)] ? ' · ' + unreadByThread[String(item._id)] + ' unread' : ''}</li>)}</ul>
+          <ul className='space-y-3'>{conversations.map(item => <li key={String(item._id)}><Link href={'/dashboard/conversations/' + item._id} className={link}>{rentalNames[String(item.property)] ?? 'Unavailable rental'}</Link> · {enquiryStages[enquiryStage(item)]}{unreadByThread[String(item._id)] ? ' · ' + unreadByThread[String(item._id)] + ' unread' : ''}</li>)}</ul>
         </Panel>
         <Panel id='viewings' title='Viewing requests'>
           {!viewings.length && <p>No viewing requests yet.</p>}
