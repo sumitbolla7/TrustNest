@@ -14,7 +14,7 @@ Reviewed on 1 December 2026. Working status here refers to local verification un
 | Neighbourhood discovery | Partially working | 26 county pages and three town pages link to filtered rentals and official resources. Detailed points of interest and hosted maps are pending. |
 | Administrator and owner pipeline | Partially working | Admin moderation and dated totals, owner-scoped enquiry board and validated stage transitions. Dedicated enterprise pipeline builder and automation are pending. |
 | Customer and owner workspaces | Partially working | Existing account, listing, messaging, viewing, application and notification flows. Tasks and appointment calendar are pending. |
-| Service provider workspace | Missing | A tenant or landlord can submit a business for review. Dedicated management and quotation flows are pending. |
+| Service provider workspace | Partially working | A tenant or landlord can see their submissions, opt approved businesses into quotes, and manage participant-scoped requests. Portfolio media and claims are pending. |
 | Email/password authentication | Fully working | Loopback database and private generated credentials. |
 | Hosted authentication, OAuth and recovery email | External configuration required | Live environment lacks the database and auth variables the app reads. Google and Resend setup is documented. |
 | Managed image uploads | External configuration required | Validated local JPEG and PNG processing. Cloudinary round trip requires credentials. |

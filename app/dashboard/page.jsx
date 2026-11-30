@@ -60,6 +60,8 @@ export default async function Dashboard() {
         {landlord && <Link className={link} href='/properties/add'>Create a listing</Link>}
         {landlord && <Link className={link} href='/owner/pipeline'>Enquiry pipeline</Link>}
         {!landlord && <Link className={link} href='/owner'>Become a property owner</Link>}
+        <Link className={link} href='/provider'>Service provider centre</Link>
+        <Link className={link} href='/dashboard/quotes'>My service quotes</Link>
       </div>
       <div className='grid gap-5 lg:grid-cols-2'>
         <Panel id='searches' title='Saved searches'>

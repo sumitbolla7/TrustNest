@@ -8,6 +8,7 @@ import { counties, validCalendarDate } from '@/utils/marketplace.mjs';
 import { businessWebsite, serviceCategories } from '@/config/services.mjs';
 import { savedSearchHref } from '@/utils/searchReturn.mjs';
 import { enquiryTransitions, validEnquiryStage } from '@/utils/crm.mjs';
+import { changeQuote } from '@/utils/quoteActions';
 import { writeLimit } from '@/utils/writeLimit';
 import { reportReasons, viewingTransition } from '@/utils/workflow.mjs';
 import { cleanText, notify, privateJson, problem, validId } from '@/utils/workspace';
@@ -45,6 +46,7 @@ export async function POST(request) {
     await connectDB();
     const limited = await writeLimit(userId, 'workspace', 35);
     if (limited) return limited;
+    if (['quote-setting', 'quote-request', 'quote-update'].includes(action)) return await changeQuote(action, body, userId, role);
     if (action === 'enquiry-stage') {
       if (role !== 'landlord') return problem('Landlord access required.', 403);
       const { id, from, stage, followUp, priority } = body;

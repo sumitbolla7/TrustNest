@@ -1,5 +1,6 @@
 import { Schema, model, models } from 'mongoose';
 import { enquiryStages } from '../utils/crm.mjs';
+import { quoteStages } from '../utils/quotes.mjs';
 
 const id = { type: Schema.Types.ObjectId, required: true };
 const timestamps = { timestamps: true };
@@ -44,6 +45,24 @@ export const LocalService = define('LocalService', {
   county: { type: String, required: true, maxlength: 35 },
   website: { type: String, required: true, maxlength: 300 },
   marketApproved: { type: Boolean, default: false },
+  acceptsQuotes: { type: Boolean, default: false },
   description: { type: String, required: true, maxlength: 600 },
   status: status(['pending', 'approved', 'rejected'], 'pending'),
 }, [[{ status: 1, county: 1, category: 1 }], [{ owner: 1, website: 1 }, { unique: true }]]);
+
+const quoteEvent = new Schema({
+  side: { type: String, enum: ['customer', 'provider'] },
+  status: { type: String, enum: Object.keys(quoteStages) },
+  note: { type: String, maxlength: 600 }, at: Date,
+}, { _id: false });
+
+export const ServiceQuote = define('ServiceQuote', {
+  service: id, customer: id, provider: id,
+  county: { type: String, required: true, maxlength: 35 },
+  town: { type: String, maxlength: 80 },
+  detail: { type: String, required: true, maxlength: 1200 },
+  preferredDate: String, appointmentDate: String,
+  budgetCents: Number, amountCents: Number,
+  status: status(Object.keys(quoteStages), 'new'),
+  activity: [quoteEvent],
+}, [[{ customer: 1, updatedAt: -1 }], [{ provider: 1, updatedAt: -1 }]]);

@@ -16,7 +16,7 @@ const nextConfig = {
   async headers() {
     const noIndex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     return [
-      ...['/account', '/dashboard/:path*', '/owner/:path*', '/provider/:path*', '/profile', '/messages', '/properties/saved', '/properties/add', '/properties/:id/edit', '/api/:path*'].map(source => ({ source, headers: noIndex })),
+      ...['/account', '/dashboard/:path*', '/owner/:path*', '/provider/:path*', '/services/quote/:path*', '/profile', '/messages', '/properties/saved', '/properties/add', '/properties/:id/edit', '/api/:path*'].map(source => ({ source, headers: noIndex })),
       { source: '/properties/:id', has: [{ type: 'query', key: 'preview', value: '1' }], headers: noIndex },
       ...(process.env.VERCEL_ENV === 'preview' ? [{ source: '/:path*', headers: noIndex }] : []),
       {

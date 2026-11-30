@@ -11,6 +11,8 @@ export const workspaceFields = actions({
   'search-save': 'name href', 'search-remove': 'href',
   application: 'property statement', 'application-update': 'id status',
   'enquiry-stage': 'id from stage followUp priority note',
+  'quote-setting': 'id enabled', 'quote-request': 'id county town detail preferredDate budget',
+  'quote-update': 'id side from stage note amount appointmentDate',
   'listing-status': 'id status', verification: 'name statement capacity', 'viewing-update': 'id status',
   message: 'id message', 'thread-read': 'id', 'enquiry-status': 'id status',
   enquiry: 'property message', viewing: 'property date time message', report: 'property reason description',

@@ -29,13 +29,14 @@ export default async function ServicesPage({ searchParams }) {
       await connectDB();
       [session, records] = await Promise.all([
         getSessionUser(),
-        LocalService.find(filter).select('name county category website description').sort({ name: 1, _id: 1 }).limit(50).lean().maxTimeMS(3000),
+        LocalService.find(filter).select('name county category website description acceptsQuotes owner').sort({ name: 1, _id: 1 }).limit(50).lean().maxTimeMS(3000),
       ]);
     } catch {
       unavailable = true;
     }
   }
   const options = values => values.map(value => <option key={value}>{value}</option>);
+  const canRequest = record => record.acceptsQuotes && session?.user?.role !== 'admin' && String(record.owner) !== session?.userId;
   return <section className='mx-auto max-w-7xl px-4 py-12 sm:px-8'>
     <header className='mb-6 rounded-2xl bg-brand-800 p-7 text-white sm:p-12'>
       <p className='mb-3 text-sm font-semibold text-gold'>Irish trades and home services</p>
@@ -60,7 +61,8 @@ export default async function ServicesPage({ searchParams }) {
         <thead><tr>{['Business', 'Category', 'County', 'Coverage', 'Registration', 'Website'].map(label => <th key={label} scope='col' className='border-b p-3'>{label}</th>)}</tr></thead>
         <tbody>{records.map(record => <tr key={String(record._id)} className='border-b'>
           <td className='p-3 font-semibold'>{record.name}</td><td className='p-3'>{record.category}</td><td className='p-3'>{record.county}</td><td className='p-3'>County submitted by business</td><td className='p-3'>Check with the relevant register</td>
-          <td className='p-3'>{businessWebsite(record.website) && <a href={businessWebsite(record.website)} target='_blank' rel='noopener noreferrer' className='text-brand-700 underline'>Visit website</a>}</td>
+          <td className='grid gap-1 p-3'>{businessWebsite(record.website) && <a href={businessWebsite(record.website)} target='_blank' rel='noopener noreferrer' className='text-brand-700 underline'>Visit website</a>}
+            {canRequest(record) && <Link className='text-brand-700 underline' href={'/services/quote/' + record._id}>Request quote</Link>}</td>
         </tr>)}</tbody>
       </table></div> : <div className='my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
       {records.map(record => <article key={String(record._id)} className='tn-panel p-5'>
@@ -69,6 +71,7 @@ export default async function ServicesPage({ searchParams }) {
         <p className='my-3 break-words text-slate-600'>{record.description}</p>
         <p className='mb-3 text-xs text-slate-600'>Source: TrustNest business submission</p>
         {businessWebsite(record.website) && <a className='tn-button tn-secondary' href={businessWebsite(record.website)} target='_blank' rel='noopener noreferrer'>Contact on provider website</a>}
+        {canRequest(record) && <Link className='tn-button tn-primary mt-2 sm:ml-2' href={'/services/quote/' + record._id}>Request quote</Link>}
       </article>)}
     </div>}
     <section className='my-8' aria-labelledby='nationwide-services'>
@@ -82,7 +85,7 @@ export default async function ServicesPage({ searchParams }) {
         <a className='tn-button tn-secondary mt-auto self-start' href={href} target='_blank' rel='noopener noreferrer'>Open source website</a>
       </article>)}</div>
     </section>
-    {session && session.user.role !== 'admin' ? <section className='tn-panel my-6 max-w-2xl p-5'>
+    {session && session.user.role !== 'admin' ? <section id='service-submission' className='tn-panel my-6 max-w-2xl p-5'>
       <h2 className='text-2xl font-bold'>Submit a service for review</h2>
       <p className='mt-2 text-sm text-slate-600'>Submit only business details you have authority to publish. Academic testing uses fictional details.</p>
       <WorkspaceForm action='service-submit' label='Submit service'>

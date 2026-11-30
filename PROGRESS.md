@@ -90,3 +90,4 @@
 ## Phase 13
 
 - Added deterministic rental intent, explained recommendations for recent listings and neighbourhood references covering 26 counties and three towns. Existing protected access and public-market data isolation passed loopback checks.
+- Added provider quote participation, private participant timelines and appointment dates. Connected tests exercised owner opt-in, cross-account denial, stale-stage denial, quotation acceptance and scheduling.

@@ -78,6 +78,8 @@ Search TrustNest across rental listings, services, locations, official resources
 
 The owner enquiry workflow supports board, table and list views, stage history and private follow-up notes. Administrator operations shows database-backed stage totals for a selected period. [CRM architecture](docs/CRM-ARCHITECTURE.md) · [Feature inventory](docs/FEATURE-INVENTORY.md) · [Phase 13 handover](docs/PHASE-13.md)
 
+Approved native providers can accept quote requests through the service provider centre. Customers can review quotations and appointment dates from their private dashboard. [Service provider guide](docs/SERVICE-PROVIDER-GUIDE.md)
+
 ## Features
 
 | Status | Features |
