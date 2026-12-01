@@ -1,5 +1,11 @@
 # TrustNest progress
 
+## Irish everyday resources
+
+- Added Leap Card, first IRP registration and PPS Number guides, with original application links and video walkthroughs.
+- Added a grocery basket comparison across five chains and an employment page with source links, gross basic pay and dated wage floors.
+- Passed lint, 24 unit tests, production build and HTTP smoke. Mobile Edge verified basket ranking, ties, reset and the arrival and jobs pages. Some source websites block automated HEAD requests. The pages link to the original providers.
+
 ## Rental comparison and recommendations
 
 - Added opt-in fictional comparisons and recommendations so both tools can be exercised when the live catalogue has no approved rentals. The live comparison displays an empty state and links to the catalogue and budget calculator.

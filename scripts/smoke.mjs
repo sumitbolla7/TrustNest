@@ -29,6 +29,9 @@ try {
   assert.match(await external.text(), /https:\/\/www\.daft\.ie\/homes-to-rent/);
   assert.equal((await fetch(url + '/discover/resources')).status, 200);
   assert.equal((await fetch(url + '/budget')).status, 200);
+  assert.match(await (await fetch(url + '/discover/arrival')).text(), /PPS Number application video/);
+  assert.match(await (await fetch(url + '/discover/groceries')).text(), /Compare your basket/);
+  assert.match(await (await fetch(url + '/discover/jobs')).text(), /Basic hourly pay/);
   const resultsPage = await fetch(url + '/search?q=Galway&tab=properties&view=table');
   assert.equal(resultsPage.status, 200);
   assert.ok(/Properties(?:<!-- -->)? search results/.test(await resultsPage.text()), 'property search table renders');

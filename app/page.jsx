@@ -41,6 +41,8 @@ const guides = [
   ['/compare', 'Compare rentals', 'Review rent, amenities and availability side by side.'],
   ['/discover/insights', 'Rental market insights', 'Read the latest available reports at the original source.'],
   ['/discover/jobs', 'Find jobs', 'Explore Irish employment portals and original application links.'],
+  ['/discover/arrival', 'Getting started in Ireland', 'Find Leap Card, IRP and PPS Number guides.'],
+  ['/discover/groceries', 'Compare grocery costs', 'Compare your weekly basket across five Irish supermarkets.'],
   ['/services', 'Local services', 'Browse moderated listings by county and trade.'],
 ];
 

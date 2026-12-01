@@ -1,3 +1,5 @@
+import { arrival, groceries, partTimeSources } from './irishLiving.mjs';
+
 export const externalSources = [
   ['Daft.ie', 'https://www.daft.ie/homes-to-rent', 'Commercial provider', 'Search houses and apartments to rent in Ireland.'],
   ['Rent.ie', 'https://www.rent.ie/', 'Commercial provider', 'Search rentals, house shares and short lets.'],
@@ -47,10 +49,12 @@ const resources = [
 ];
 
 export const discovery = {
+  arrival: { title: 'Getting started in Ireland', summary: 'Apply for a Leap Card, book your first immigration registration and find out how to get a PPS Number.', entries: arrival },
+  groceries: { title: 'Compare grocery costs', summary: 'Start with Aldi and Lidl own-brand basics, then price the same basket at Tesco, Dunnes Stores and SuperValu. Pack sizes, promotions and loyalty discounts can change which shop costs least.', entries: groceries },
   external: { title: 'Explore external listings', summary: 'Open reviewed listing links and browse source websites for current rentals.', entries: externalSources },
   resources: { title: 'Irish resources', summary: 'Go directly to the organisation responsible for each resource.', entries: resources },
   insights: { title: 'Rental market insights', summary: 'Compare published registered tenancy rents and follow the source for its methods and reporting periods.', entries: [['RTB/ESRI Rent Index', 'https://rtb.ie/data-insights/rtb-research-reports/rtb-esri-rent-index/', 'Housing regulator', 'Find the latest release and the separate new and existing tenancy datasets.'], resources[1]] },
-  jobs: { title: 'Irish jobs directory', summary: 'Search and apply on the original recruitment site.', entries: [resources[8], ['IrishJobs', 'https://www.irishjobs.ie/', 'Commercial job board', 'Search jobs on IrishJobs.', false], ['Jobs.ie', 'https://www.jobs.ie/', 'Commercial job board', 'Search jobs on Jobs.ie.', false], ['Department of Transport careers', 'https://www.gov.ie/en/department-of-transport/organisation-information/careers-with-the-department-of-transport/', 'Government employer', 'Find recruitment information and links to public-sector vacancies.']] },
+  jobs: { title: 'Part-time jobs and pay in Ireland', summary: 'Find employer vacancies and check basic hourly pay before applying on the original recruitment site.', entries: [...partTimeSources, resources[8], ['IrishJobs', 'https://www.irishjobs.ie/', 'Commercial job board', 'Search jobs on IrishJobs.', false], ['Jobs.ie', 'https://www.jobs.ie/', 'Commercial job board', 'Search jobs on Jobs.ie.', false], ['Department of Transport careers', 'https://www.gov.ie/en/department-of-transport/organisation-information/careers-with-the-department-of-transport/', 'Government employer', 'Find recruitment information and links to public-sector vacancies.']] },
   students: { title: 'Student accommodation centre', summary: 'Find shared rentals and go directly to the college and public-service resources.', entries: [['National College of Ireland', 'https://www.ncirl.ie/Students/International/Accommodation', 'College guidance', 'Read NCI accommodation guidance for international students.'], resources[9], resources[7]] },
   services: { title: 'Local services resources', summary: 'Find official registers and commercial directories alongside the TrustNest directory.', entries: [...trades, resources[3]] },
 };

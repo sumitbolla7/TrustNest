@@ -47,6 +47,8 @@ See [Phase 6 evidence](docs/PHASE-6.md), [Phase 7 evidence](docs/PHASE-7.md) and
 
 ## Phase 14 rental data
 
+The Irish resources hub links to arrival guides at `/discover/arrival`, grocery budget tools at `/discover/groceries` and part-time job sources and basic pay at `/discover/jobs`. Applications happen on the original provider sites. The basket calculator compares totals entered by the shopper.
+
 To test the rental tools without live inventory, open `/compare?demo=1` for a preselected comparison or `/recommendations?demo=1` to test ranking with fictional rentals. The sample tools keep their records separate from published inventory and enquiries.
 
 Rental discovery uses official provider links for homes, rooms and students. The administrator can stage and publish permission-reviewed references to individual ads. These references use the separate `externalrentals` collection, retain the exact advertisement URL and original rent period, and expire from public results when stale. TrustNest owner submissions continue through native moderation.
