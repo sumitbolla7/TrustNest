@@ -45,6 +45,20 @@ try {
     const api = await fetch(origin + '/api/properties').then(response => response.json());
     assert.equal(api.total, connected ? 1 : 0);
     assert.equal((await fetch(origin + '/properties/demo')).status, 404);
+    const compare = await (await fetch(origin + '/compare')).text();
+    assert.match(compare, /Try a sample comparison/);
+    assert.doesNotMatch(compare, /Fictional practice rentals/);
+    if (!connected) assert.match(compare, /No live rentals are available to compare/);
+    const sampleCompare = await (await fetch(origin + '/compare?demo=1')).text();
+    assert.match(sampleCompare, /Fictional rental details/);
+    assert.match(sampleCompare, /Rent \+ deposit/);
+    const sampleSelection = new URLSearchParams({ demo: '1' });
+    for (const item of demoListings.slice(0, 5)) sampleSelection.append('property', item._id);
+    assert.match(await (await fetch(origin + '/compare?' + sampleSelection)).text(), /Showing the first four selected rentals/);
+    const resetCompare = await (await fetch(origin + '/compare?demo=1&property=')).text();
+    assert.doesNotMatch(resetCompare, /Fictional rental details/);
+    const sampleMatches = await (await fetch(origin + '/recommendations?demo=1')).text();
+    assert.match(sampleMatches, /Compare sample rental/);
     for (const id of [demoListings[0]._id, demo, pending, old]) assert.equal((await fetch(origin + '/api/properties/' + id)).status, 404);
     assert.match(await (await fetch(origin + '/account')).text(), /Account sign-in is currently unavailable/);
     assert.equal((await fetch(origin + '/trust-safety')).status, 200);
@@ -52,6 +66,9 @@ try {
       assert.equal(api.properties[0]._id, live.toHexString());
       assert.equal(api.properties[0].location.street, undefined);
       assert.equal((await fetch(origin + '/api/properties/' + live)).status, 200);
+      const liveComparison = await (await fetch(origin + '/compare?property=' + live.toHexString())).text();
+      assert.match(liveComparison, /Public rental details/);
+      assert.match(liveComparison, /Synthetic market regression/);
     }
     const done = new Promise(resolve => server.once('exit', resolve));
     server.kill();
