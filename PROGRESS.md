@@ -1,5 +1,11 @@
 # TrustNest progress
 
+## Session incident response
+
+- Added administrator session revocation for active tenants and landlords. It requires confirmation and a reason and increments the account session version without suspending the account.
+- The administrator audit view shows the actor, target, reason and outcome. Integration checks cover unauthenticated and non-admin requests, required confirmation, administrator target protection, multiple existing sessions and subsequent sign-in.
+- Passed lint, 24 unit tests, production build, HTTP smoke, two isolated MongoDB integration suites, public-market smoke and Edge browser workflows at widths from 360px to 1920px. Verified the revocation and audit flow in Edge. The public property API returned zero approved records at the time of this check. Live provider-backed sign-in, email and image delivery were outside the isolated test configuration.
+
 ## Irish everyday resources
 
 - Grouped each Leap Card, first IRP and PPS Number video with its official action. Added the official IRP document checklist.

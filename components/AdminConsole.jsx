@@ -57,7 +57,14 @@ export default function AdminConsole({ publishingPublicly }) {
       </Panel></div>
       <div className='grid gap-5 lg:grid-cols-2'>
         {state.users && <Panel title='Users'>{!state.users.length && <p>No matching users.</p>}<ul className='divide-y'>{state.users.map(row => <li className='break-words py-2' key={row._id}>{row.username} · {row.email} · {row.role ?? 'tenant'} · {row.deleted ? 'deleted' : row.suspended ? 'suspended' : 'active'}
-          {!row.deleted && row.role !== 'admin' && buttons('account', row, row.suspended ? [['active','Reactivate']] : [['suspended','Suspend account']])}</li>)}</ul></Panel>}
+          {!row.deleted && row.role !== 'admin' && buttons('account', row, row.suspended ? [['active','Reactivate']] : [['suspended','Suspend account']])}
+          {!row.deleted && !row.suspended && row.role !== 'admin' && <details className='mt-2'>
+            <summary className='cursor-pointer underline'>Respond to a compromised session</summary>
+            <WorkspaceForm endpoint='/api/admin' action='sessions' data={{ id: row._id, status: 'revoked', confirmRevoke: true }} label='Revoke all sessions'
+              confirmText='Sign this user out on every device? They can sign in again.' onSuccess={() => refresh(value => value + 1)}>
+              <label>Reason for revocation<input className='tn-field' name='note' required maxLength={400} /></label>
+            </WorkspaceForm>
+          </details>}</li>)}</ul></Panel>}
         {state.properties && <Panel title='Listings'>{!state.properties.length && <p>No landlord listings.</p>}<ul className='divide-y'>{state.properties.map(row => <li className='break-words py-2' key={row._id}><Link href={'/properties/' + row._id + '?preview=1'} className='text-brand-700 underline'>{row.name}</Link> <StatusBadge status={row.status ?? 'active'} />
           {buttons('listing', row, row.status === 'pending' ? [['active','Approve'],['rejected','Reject'],['removed','Remove listing']] : row.status === 'removed' ? [] : [['removed','Remove listing']])}</li>)}</ul></Panel>}
         {state.verifications && <Panel title='Landlord verification'>{!state.verifications.length && <p>No submissions.</p>}<ul className='divide-y'>{state.verifications.map(row => <li className='break-words py-2' key={row._id}><strong>{row.name}</strong> <StatusBadge status={row.status} /><p>{row.capacity === 'authorized-agent' ? 'Authorised agent' : row.capacity === 'owner' ? 'Owner' : 'Capacity not supplied'}</p><p>{row.statement}</p>
@@ -69,7 +76,8 @@ export default function AdminConsole({ publishingPublicly }) {
         {state.reports && <Panel title='Scam reports'>{!state.reports.length && <p>No reports.</p>}<ul className='divide-y'>{state.reports.map(row => <li className='break-words py-2' key={row._id}><strong>{row.reason}</strong> · {row.status}<p>{row.description}</p>
           <Link href={'/properties/' + row.property + '?preview=1'} className='text-brand-700 underline'>View listing</Link>
           {buttons('report', row, ['open','in-review'].includes(row.status) ? [...(row.status === 'open' ? [['in-review','Start review']] : []), ['resolved','Resolve'],['dismissed','Dismiss']] : [])}</li>)}</ul></Panel>}
-        {state.audit && <Panel title='Recent administrative activity'>{!state.audit.length && <p>No recorded actions.</p>}<ul className='divide-y'>{state.audit.map(row => <li className='py-2' key={row._id}>{row.action} · {row.status} · {row.outcome ?? 'applied'} · {new Date(row.createdAt).toLocaleString('en-IE', { timeZone: 'Europe/Dublin' })}</li>)}</ul></Panel>}
+        {state.audit && <Panel title='Recent administrative activity'>{!state.audit.length && <p>No recorded actions.</p>}<ul className='divide-y'>{state.audit.map(row => <li className='break-words py-2' key={row._id}>{row.action} · {row.status} · {row.outcome ?? 'applied'} · {new Date(row.createdAt).toLocaleString('en-IE', { timeZone: 'Europe/Dublin' })}
+          {row.action === 'sessions' && <p className='text-sm'>Target account {row.target}. Administrator {row.administrator}. Reason: {row.note}</p>}</li>)}</ul></Panel>}
         {state.services && <Panel title='Local service submissions'>{!state.services.length && <p>No matching services.</p>}<ul className='divide-y'>{state.services.map(row => <li className='break-words py-3' key={row._id}>
           <strong>{row.name}</strong> <StatusBadge status={row.status} />
           <p>{row.county} · {row.category}</p><p>{row.website}</p><p>{row.description}</p>

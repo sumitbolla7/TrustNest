@@ -209,8 +209,25 @@ try {
   assert.equal((await api('/api/notifications', { headers: { cookie: tenant } }).then(response => response.json())).unread, 0);
   assert.ok(await db.collection('adminaudits').countDocuments({ outcome: 'applied' }) >= 3);
   const ownerId = (await db.collection('users').findOne({ email: 'landlord@example.test' }))._id;
+  const secondDevice = await login('landlord@example.test');
+  const revoke = { action: 'sessions', id: String(ownerId), status: 'revoked', confirmRevoke: true, note: 'Isolated incident response test' };
+  assert.equal((await submit('/api/admin', revoke)).status, 401);
+  assert.equal((await submit('/api/admin', revoke, tenant)).status, 403);
+  assert.equal((await submit('/api/admin', { ...revoke, confirmRevoke: false }, admin)).status, 400);
+  assert.equal((await submit('/api/admin', { ...revoke, note: '   ' }, admin)).status, 400);
+  const adminId = (await db.collection('users').findOne({ email: 'admin@example.test' }))._id;
+  assert.equal((await submit('/api/admin', { ...revoke, id: String(adminId) }, admin)).status, 404);
+  assert.equal((await submit('/api/admin', revoke, admin)).status, 200);
+  for (const cookie of [landlord, secondDevice]) {
+    assert.equal((await api('/api/bookmarks', { headers: { cookie } })).status, 401);
+  }
+  const afterRevocation = await login('landlord@example.test');
+  assert.equal((await api('/api/bookmarks', { headers: { cookie: afterRevocation } })).status, 200);
+  const sessionAudit = await db.collection('adminaudits').findOne({ target: ownerId, action: 'sessions', outcome: 'applied' });
+  assert.equal(sessionAudit.note, revoke.note);
+  assert.equal(String(sessionAudit.administrator), String(adminId));
   assert.equal((await moderation('account', String(ownerId), 'suspended')).status, 200);
-  assert.equal((await api('/api/bookmarks', { headers: { cookie: landlord } })).status, 401);
+  assert.equal((await api('/api/bookmarks', { headers: { cookie: afterRevocation } })).status, 401);
   assert.equal((await moderation('account', String(ownerId), 'active')).status, 200);
   const activeLandlord = await login('landlord@example.test');
 

@@ -196,8 +196,19 @@ try {
   assert.equal(await savedSearch.getAttribute('href'), '/properties?ber=B2&county=Dublin');
   await tenant.getByRole('button', { name: 'Remove search' }).click();
   await savedSearch.waitFor({ state: 'hidden' });
+  await admin.getByRole('button', { name: 'Users', exact: true }).click();
+  const tenantRow = admin.getByRole('listitem').filter({ hasText: email('tenant') });
+  await tenantRow.getByText('Respond to a compromised session').click();
+  const reason = 'Browser incident response test';
+  await tenantRow.getByLabel('Reason for revocation').fill(reason);
+  admin.once('dialog', dialog => dialog.accept());
+  await tenantRow.getByRole('button', { name: 'Revoke all sessions' }).click();
+  await tenantRow.getByText('Moderation updated.').waitFor();
+  assert.equal((await tenant.request.get(base + '/api/bookmarks')).status(), 401);
+  await admin.getByRole('button', { name: 'Audit log', exact: true }).click();
+  await admin.getByText('Reason: ' + reason, { exact: false }).waitFor();
   assert.deepEqual(errors, []);
-  console.log('Browser role workflows passed: password visibility, registration, listing approval, saved rental, conversation, notification and report.');
+  console.log('Browser role workflows passed: registration, moderation, saved search, conversation, reporting, session revocation and audit.');
 } finally {
   await browser.close();
 }
