@@ -56,7 +56,7 @@ export default async function ComparePage({ searchParams }) {
       <Link className='tn-button tn-secondary' href='/budget'>Check your budget</Link>
     </div>
     {options.size ? <>
-    <form action='/compare' className='tn-panel p-5'>
+    <form key={ids.join(',')} action='/compare' className='tn-panel p-5'>
       {sample && <><input type='hidden' name='demo' value='1' /><input type='hidden' name='property' value='' /></>}
       <fieldset className='grid max-h-56 gap-2 overflow-auto sm:grid-cols-2'>
         <legend className='mb-2 font-semibold'>Rentals to compare</legend>

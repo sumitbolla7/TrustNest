@@ -5,6 +5,7 @@
 - Added opt-in fictional comparisons and recommendations so both tools can be exercised when the live catalogue has no approved rentals. The live comparison displays an empty state and links to the catalogue and budget calculator.
 - Added comparison coverage for live and sample modes, clearing sample selections and linking recommendations into comparison.
 - Verified lint, 24 unit tests, production build and public-market smoke with and without isolated MongoDB. The public API reported zero approved rentals before this release.
+- Mobile Edge verified preselected samples, clearing every checkbox, resubmitting one selection and opening a comparison from recommendations.
 
 ## Phase 14
 
