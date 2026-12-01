@@ -1,9 +1,10 @@
 import { discovery, rentalSafetySources, rentIndex } from '../config/discovery.mjs';
 import { locationSources } from '../config/locations.mjs';
 import { rentalDirectories } from '../config/rentalSources.mjs';
-import { hourlyPay, nationalWage } from '../config/irishLiving.mjs';
+import { arrival, hourlyPay, nationalWage } from '../config/irishLiving.mjs';
 
 const configured = new Map(Object.values(discovery).flatMap(section => section.entries.map(([name, url]) => [url, name])));
+for (const [, , , , , guide] of arrival) if (guide) configured.set(guide.video, guide.videoLabel);
 for (const [provider, label, url] of rentalDirectories) configured.set(url, provider + ' — ' + label);
 for (const [name, url] of rentalSafetySources) configured.set(url, name);
 for (const [name, url] of locationSources) if (!configured.has(url)) configured.set(url, name);

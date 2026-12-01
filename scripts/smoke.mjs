@@ -29,7 +29,9 @@ try {
   assert.match(await external.text(), /https:\/\/www\.daft\.ie\/homes-to-rent/);
   assert.equal((await fetch(url + '/discover/resources')).status, 200);
   assert.equal((await fetch(url + '/budget')).status, 200);
-  assert.match(await (await fetch(url + '/discover/arrival')).text(), /PPS Number application video/);
+  const arrival = await (await fetch(url + '/discover/arrival')).text();
+  for (const id of ['52KPo6UFR7k', 'Z8XN7PyXhUU', 'f1B1X2yDjxU']) assert.match(arrival, new RegExp('https://www.youtube.com/watch\\?v=' + id));
+  assert.match(arrival, /Open official IRP booking guide/);
   assert.match(await (await fetch(url + '/discover/groceries')).text(), /Compare your basket/);
   assert.match(await (await fetch(url + '/discover/jobs')).text(), /Basic hourly pay/);
   const resultsPage = await fetch(url + '/search?q=Galway&tab=properties&view=table');

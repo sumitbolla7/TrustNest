@@ -45,12 +45,15 @@ export default async function DiscoveryPage({ params }) {
     {section === 'students' && <div className='mt-5 flex flex-wrap gap-3'><Link className='tn-button tn-primary' href='/properties?student=1'>Browse student rentals</Link><Link className='tn-button tn-secondary' href='/budget'>Estimate costs</Link></div>}
     {section === 'services' && <Link href='/services' className='tn-button tn-primary mt-5'>Browse TrustNest service providers</Link>}
     <div className='mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-      {entries.map(([name, url, category, description, checked]) => <article key={url} className='tn-panel flex flex-col gap-3 p-6'>
+      {entries.map(([name, url, category, description, checked, guide]) => <article key={url} className='tn-panel flex flex-col gap-3 p-6'>
         <p className='text-sm font-semibold text-brand-700'>{category}</p>
         <h2 className='text-xl font-bold'>{name}</h2>
         <p className='text-slate-600'>{description}</p>
         {checked === false && <p className='text-xs text-slate-600'>Automated reachability unconfirmed</p>}
-        <a href={url} target='_blank' rel='noopener noreferrer' className='tn-button tn-secondary mt-auto self-start'>{section === 'external' ? name === 'Land Development Agency' ? 'View cost rental schemes' : 'Browse properties' : section === 'jobs' ? 'Open job source' : 'Open source website'}<ArrowUpRight size={16} aria-hidden /></a>
+        <div className='mt-auto flex flex-wrap gap-2'>
+          {guide && <a href={guide.video} target='_blank' rel='noopener noreferrer' className='tn-button tn-primary'>{guide.videoLabel}<ArrowUpRight size={16} aria-hidden /></a>}
+          <a href={url} target='_blank' rel='noopener noreferrer' className='tn-button tn-secondary'>{guide?.action ?? (section === 'external' ? name === 'Land Development Agency' ? 'View cost rental schemes' : 'Browse properties' : section === 'jobs' ? 'Open job source' : 'Open source website')}<ArrowUpRight size={16} aria-hidden /></a>
+        </div>
       </article>)}
     </div>
   </section>;

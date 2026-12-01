@@ -1,10 +1,14 @@
 export const arrival = [
-  ['Student Leap Card video', 'https://www.youtube.com/watch?v=52KPo6UFR7k', 'Transport for Ireland', 'Watch TFI explain how to apply for a Student Leap Card.'],
-  ['Apply for or buy a Leap Card', 'https://about.leapcard.ie/faqs', 'Leap Card', 'Check eligibility for a Student or Young Adult card and see where to buy a standard Adult card.'],
-  ['Book your first IRP registration', 'https://www.irishimmigration.ie/customer-service-portal-a-guide-to-using-the-online-self-service-portal/', 'Immigration Service Delivery', 'Follow the official portal link, create or sign in to your account, choose First Time Registration Appointment and select your county. The official guide has screenshots.'],
-  ['Immigration portal video', 'https://www.youtube.com/watch?v=Z8XN7PyXhUU', 'Migrant Rights Centre Ireland', 'Watch an independent portal walkthrough. Follow the current Immigration Service Delivery guide for booking.'],
-  ['Apply for a PPS Number', 'https://services.mywelfare.ie/en/topics/identity-services/personal-public-service-pps-number/', 'MyWelfare', 'Apply through MyWelfare. Prepare proof of identity, address and the reason you need a PPS Number.'],
-  ['PPS Number application video', 'https://www.youtube.com/watch?v=f1B1X2yDjxU', 'Department of Social Protection', 'Watch the department walk through the MyWelfare application.'],
+  ['Get a Leap Card', 'https://about.leapcard.ie/faqs', 'Transport for Ireland', 'Check eligibility for a Student or Young Adult card and see where to buy a standard Adult card. The video covers the Student Leap Card application.', undefined, {
+    action: 'Open Leap Card guide', video: 'https://www.youtube.com/watch?v=52KPo6UFR7k', videoLabel: 'Watch: Apply for a Student Leap Card',
+  }],
+  ['Book your first IRP registration', 'https://www.irishimmigration.ie/customer-service-portal-a-guide-to-using-the-online-self-service-portal/', 'Immigration Service Delivery', 'Open the official guide and follow its portal link. Sign in, choose First Time Registration Appointment and select your county. The video walkthrough is from Migrant Rights Centre Ireland.', undefined, {
+    action: 'Open official IRP booking guide', video: 'https://www.youtube.com/watch?v=Z8XN7PyXhUU', videoLabel: 'Watch: Book a first IRP appointment',
+  }],
+  ['Apply for a PPS Number', 'https://services.mywelfare.ie/en/topics/identity-services/personal-public-service-pps-number/', 'MyWelfare', 'Prepare proof of identity, address and why you need a PPS Number. The Department of Social Protection video shows how to apply through MyWelfare.', undefined, {
+    action: 'Apply through MyWelfare', video: 'https://www.youtube.com/watch?v=f1B1X2yDjxU', videoLabel: 'Watch: Apply for a PPS Number',
+  }],
+  ['IRP documents to bring', 'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-register-your-immigration-permission-for-the-first-time/required-documents/', 'Immigration Service Delivery', 'Check the documents required for your permission before attending your appointment.'],
   ['PPS Number document checklist', 'https://www.gov.ie/en/department-of-social-protection/services/get-a-personal-public-service-pps-number/', 'Department of Social Protection', 'Check the evidence required before you apply.'],
 ];
 
