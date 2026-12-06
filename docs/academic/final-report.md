@@ -14,6 +14,8 @@
 
 This is a provisional draft. Confirm the structure against the official assessment brief before submission.
 
+**Verification updated 6 December 2026.** The evidence below distinguishes tests on isolated data, hosted preview builds, and public production observations.
+
 ## Contents
 
 1. [Executive summary](#1-executive-summary)
@@ -76,15 +78,30 @@ The credentials handler uses `normalEmail` and `verifyPassword` from `utils/pass
 
 Landlords create drafts or submit pending listings. Approved listings can appear in the catalogue. Administrators can change landlord-verification and report status. Tenants use their workspace for coordination and status updates. The image route checks file size and format and decodes and re-encodes raster data before the Cloudinary boundary. Bundled photos have recorded creators, licences and alterations [7].
 
+Administrators can revoke all sessions for an active tenant or landlord after confirming the action and providing a reason. The server increments the account's session version, and subsequent protected requests reject older sessions. The audit view records the actor, target, reason and outcome. The account remains active for a new sign-in. [Session revocation implementation](https://github.com/sumitbolla7/TrustNest/commit/8c3a5184bd8b72f775156a9a6166a7fb8a2f0f7e)
+
+The site also provides Irish arrival guides for Leap Cards, first-time IRP registration and PPS Numbers, a grocery basket comparison, and part-time job sources with dated wage references. The property catalogue supports permission-reviewed external references and official provider links. [Property integration evidence](../PHASE-14.md)
+
 ## 5. Functional and security testing
 
 Unit tests target malformed values, field allowlists, parsing and photo integrity. The HTTP smoke suite checks provider-free pages and rejected requests. Integrated tests use a dedicated loopback MongoDB daemon and synthetic records to verify persistence and role separation. A browser suite exercises desktop and mobile workflows. See the [functional matrix](functional-testing.md) for results.
 
-Semgrep [4] analyses the source under JavaScript and OWASP rules. Gitleaks scans committed history with redaction. npm audit tracks dependency advisories separately. The [scanner evidence](evidence/sast/results.md) identifies versions, scope and limits. The [vulnerability register](vulnerability-register.md) records the historical credential remediation and open development-tool advisories. The hosted deployment gate includes write-abuse monitoring and access verification [5]. ZAP and hosted smoke were unavailable during preparation.
+Semgrep [4] analyses the source under JavaScript and OWASP rules. Gitleaks scans committed history with redaction. npm audit tracks dependency advisories separately. The [scanner evidence](evidence/sast/results.md) and [vulnerability register](vulnerability-register.md) preserve the earlier assessment. The latest verified results are summarised below.
+
+| Scope | Observed result |
+| --- | --- |
+| Local application | Lint, 24 unit tests, production build and HTTP smoke passed. Two isolated MongoDB integration suites and the public-market smoke suite passed. |
+| Browser workflows | Edge checks passed from 360 px to 1920 px. Covered filtering, listing review, enquiries, saved searches and the revocation and audit flow. |
+| Session revocation | Unauthenticated and tenant calls were denied. Administrator targets were protected. Two prior sessions lost access, and a fresh sign-in succeeded. |
+| Security scanning | Semgrep reported zero findings across 102 selected rules. One critical and three moderate development dependency findings were resolved. An isolated clean install and both dependency audits reported zero known findings at the time. |
+| Hosted deployment | Vercel reported the protected security preview ready. The public property API returned zero approved records on 6 December 2026. |
+| Outstanding validation | Signed-in production Google and admin flows, real email and image delivery, hosted session-cookie evidence, and an end-to-end live rental workflow with a genuine listing remain unverified. |
+
+[GitHub security checks](https://github.com/sumitbolla7/TrustNest/actions/runs/46739564661) · [Dependency remediation](https://github.com/sumitbolla7/TrustNest/commit/481837e76bcaf7e40ec2b959220e5b8308fd42dd) · [Protected Vercel preview](https://trustnest-r7asw4esy-sumit-bolla-s-projects.vercel.app/) · [Public catalogue](https://trustnest-theta.vercel.app/properties)
 
 ## 6. Conclusion and future development
 
-The project demonstrates database-backed rental workflows and a reproducible local security baseline. The tests show the value of checking object-level access and preserving assertions when request parsing changes. Deployment still requires scoped Atlas credentials, verified managed media, protected preview results and public release approval. Future scope includes jobs, tradespeople, local services, student support and community contacts.
+The project demonstrates database-backed rental workflows, Irish everyday guides and a reproducible local security baseline. The revocation tests show how to verify that an administrator's action takes effect across devices without disabling the account. Production acceptance still depends on signed-in provider checks, an approved genuine rental moving through the complete workflow, and release approval.
 
 **For the student to complete:** explain individual decisions and lessons using your own experience, confirm contribution claims against GitHub history, and confirm course requirements before submission. The original foundation and its required attribution are recorded in the repository [6].
 

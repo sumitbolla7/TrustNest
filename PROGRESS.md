@@ -1,5 +1,7 @@
 # TrustNest progress
 
+- Updated the [academic report](docs/academic/final-report.md) with the latest verification results, incident response evidence, Irish resources and remaining production acceptance checks.
+
 ## Session incident response
 
 - Added administrator session revocation for active tenants and landlords. It requires confirmation and a reason and increments the account session version without suspending the account.
