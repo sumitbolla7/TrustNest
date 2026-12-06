@@ -1,5 +1,7 @@
 # TrustNest progress
 
+- Added an opt-in loopback catalogue with 100 fictional houses and 100 fictional private rooms for filter and pagination testing.
+
 - Updated the [academic report](docs/academic/final-report.md) with the latest verification results, incident response evidence, Irish resources and remaining production acceptance checks.
 
 ## Session incident response
