@@ -44,7 +44,7 @@ try {
   assert.match(await (await fetch(url + '/recommendations?county=Galway')).text(), /Matches your preferred county/);
   const demo = await fetch(url + '/properties/demo');
   assert.equal(demo.status, 200);
-  assert.match(await demo.text(), /Waterford/);
+  assert.match((await demo.text()).replaceAll('<!-- -->', ''), /200 rentals found/);
   const community = await fetch(url + '/community');
   assert.equal(community.status, 200);
   assert.match(await community.text(), /Coming soon/);

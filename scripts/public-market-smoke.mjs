@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { MongoClient, ObjectId } from 'mongodb';
 import { demoListings } from '../config/demoListings.mjs';
+import { demoCatalogue } from '../config/demoCatalogue.mjs';
 
 const base = process.env.TRUSTNEST_TEST_MONGO;
 if (!/^mongodb:\/\/127\.0\.0\.1:\d{1,5}$/.test(base ?? '')) throw new Error('Use a dedicated loopback MongoDB daemon.');
@@ -44,7 +45,16 @@ try {
     assert.doesNotMatch(html, /Listings and photographs are illustrative/);
     const api = await fetch(origin + '/api/properties').then(response => response.json());
     assert.equal(api.total, connected ? 1 : 0);
-    assert.equal((await fetch(origin + '/properties/demo')).status, 404);
+    for (const type of ['House', 'Private Room']) {
+      const sample = await fetch(origin + '/properties/demo?' + new URLSearchParams({ propertyType: type }));
+      assert.equal(sample.status, 200);
+      assert.match((await sample.text()).replaceAll('<!-- -->', ''), /100 rentals found/);
+    }
+    const sampleId = demoCatalogue[0]._id;
+    const sampleDetail = await fetch(origin + '/properties/' + sampleId + '?sample=1');
+    assert.equal(sampleDetail.status, 200);
+    assert.match(await sampleDetail.text(), /This sample cannot receive enquiries/);
+    assert.equal((await fetch(origin + '/api/properties/' + sampleId)).status, 404);
     const compare = await (await fetch(origin + '/compare')).text();
     assert.match(compare, /Try a sample comparison/);
     assert.doesNotMatch(compare, /Fictional practice rentals/);

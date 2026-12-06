@@ -3,6 +3,7 @@ import { cache } from 'react';
 import User from '@/models/User';
 import connectDB from '@/config/database';
 import { demoListings } from '@/config/demoListings.mjs';
+import { demoCatalogue } from '@/config/demoCatalogue.mjs';
 import Property from '@/models/Property';
 import { literalSearch } from '@/utils/security.mjs';
 import { normaliseTown } from '@/utils/marketplace.mjs';
@@ -82,9 +83,9 @@ function matchDemo(listing, f, featured) {
 
 export async function listRentals(filters, { featured = false, sample = false, includeTotal = true } = {}) {
   const skip = (filters.page - 1) * filters.pageSize;
-  if (publicMarket() && (sample || !process.env.MONGODB_URI)) return { total: 0, properties: [] };
+  if (!sample && publicMarket() && !process.env.MONGODB_URI) return { total: 0, properties: [] };
   if (sample || !process.env.MONGODB_URI) {
-    const matches = demoListings.filter(listing => matchDemo(listing, filters, featured));
+    const matches = (sample ? demoCatalogue : demoListings).filter(listing => matchDemo(listing, filters, featured));
     matches.sort((a, b) => ['newest', 'oldest'].includes(filters.sort)
       ? (a.createdAt.localeCompare(b.createdAt) || a._id.localeCompare(b._id)) * (filters.sort === 'newest' ? -1 : 1)
       : (a.rates.monthly - b.rates.monthly) * (filters.sort === 'rentAsc' ? 1 : -1) || a._id.localeCompare(b._id));
@@ -101,9 +102,9 @@ export async function listRentals(filters, { featured = false, sample = false, i
 }
 
 const getRental = cache(async function getRental(id, sample) {
-  if (publicMarket() && (sample || !process.env.MONGODB_URI)) return null;
+  if (!sample && publicMarket() && !process.env.MONGODB_URI) return null;
   if (sample || !process.env.MONGODB_URI) {
-    const listing = demoListings.find(item => item._id === id);
+    const listing = (sample ? demoCatalogue : demoListings).find(item => item._id === id);
     return listing ? publicListing(listing) : null;
   }
   await connectDB();

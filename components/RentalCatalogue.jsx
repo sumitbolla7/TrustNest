@@ -43,7 +43,12 @@ export default async function RentalCatalogue({ searchParams, sample = false }) 
   return (
     <section className='mx-auto max-w-7xl px-4 py-10 sm:px-8'>
       <h1 className='text-4xl font-bold tracking-tight text-brand-800'>{sample ? 'Sample rentals' : 'Find a home'}</h1>
-      <p className='mt-2 mb-6 text-slate-600'>{!publicMarket() && (sample || !process.env.MONGODB_URI) ? 'Fictional sample rentals for exploring TrustNest.' : 'Browse rentals across the 26 counties in the Republic of Ireland.'}</p>
+      <p className='mt-2 mb-6 text-slate-600'>{sample ? 'Fictional listings for testing. These houses and rooms are unavailable for rent.' : !publicMarket() && !process.env.MONGODB_URI ? 'Fictional sample rentals for exploring TrustNest.' : 'Browse rentals across the 26 counties in the Republic of Ireland.'}</p>
+      <div className='mb-5 flex flex-wrap gap-2'>
+        <Link href='/properties/demo?propertyType=House' className='tn-button tn-secondary'>Browse 100 demo houses</Link>
+        <Link href='/properties/demo?propertyType=Private+Room' className='tn-button tn-secondary'>Browse 100 demo rooms</Link>
+        {sample && <Link href='/properties' className='tn-button tn-secondary'>Back to live rentals</Link>}
+      </div>
       <FilterDrawer><RentalFilters values={values} action={action} /></FilterDrawer>
       <div className='mt-5 grid items-start gap-7 lg:grid-cols-[16rem_minmax(0,1fr)]'>
         <aside className='tn-panel hidden p-5 lg:block'><h2 className='mb-4 text-lg font-bold'>Rental filters</h2><RentalFilters values={values} action={action} /></aside>

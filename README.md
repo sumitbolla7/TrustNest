@@ -47,7 +47,7 @@ See [Phase 6 evidence](docs/PHASE-6.md), [Phase 7 evidence](docs/PHASE-7.md) and
 
 ## Phase 14 rental data
 
-For a larger local test catalogue, set `TRUSTNEST_DEMO_MONGODB_URI` to a loopback MongoDB URI and `TRUSTNEST_DEMO_DATABASE` to `trustnest_demo_catalogue`. Run `npm run seed:demo -- --confirm-demo --catalogue-200` and start the local demo against the same database. Use `/properties?propertyType=House` and `/properties?propertyType=Private+Room` for two sets of 100 fictional records.
+The rental search links to two hosted practice views at `/properties/demo?propertyType=House` and `/properties/demo?propertyType=Private+Room`. Each has 100 fictional records. To seed the same catalogue into a dedicated local test database, set `TRUSTNEST_DEMO_MONGODB_URI` to a loopback MongoDB URI and `TRUSTNEST_DEMO_DATABASE` to `trustnest_demo_catalogue`, then run `npm run seed:demo -- --confirm-demo --catalogue-200`.
 
 Administrators can revoke all existing sessions for an active tenant or landlord from **Administration → Users**. The account stays active so the user can sign in again. The **Audit** queue records the administrator, target account, reason and outcome.
 
